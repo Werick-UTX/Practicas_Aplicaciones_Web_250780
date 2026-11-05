@@ -274,3 +274,148 @@ tr:hover {
     padding: 2px;
     background-color: #FFFFFF;
 }
+
+/* ==========================================================================
+   9. Formulario por pasos, validación y mensajes
+   ========================================================================== */
+:root {
+    --color-error: #C62828;
+    --color-error-bg: #FDECEA;
+    --color-success: #2E7D32;
+    --color-success-bg: #E8F5E9;
+}
+
+/* Indicador de pasos */
+.stepper {
+    display: flex;
+    list-style: none;
+    gap: 8px;
+    margin-bottom: 25px;
+    counter-reset: paso;
+}
+
+.stepper li {
+    flex: 1;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    padding-top: 6px;
+    border-top: 4px solid var(--color-border);
+    counter-increment: paso;
+    transition: all var(--transition-fast);
+}
+
+.stepper li::before {
+    content: counter(paso) ". ";
+}
+
+.stepper li.active {
+    color: var(--color-accent);
+    border-top-color: var(--color-accent);
+}
+
+.stepper li.done {
+    color: var(--color-success);
+    border-top-color: var(--color-success);
+}
+
+/* Solo el formulario de registro oculta/muestra pasos */
+#formRegistro .step {
+    display: none;
+}
+
+#formRegistro .step.active {
+    display: block;
+    animation: aparecer 0.3s ease;
+}
+
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+#formRegistro input[type="url"] {
+    display: inline-block;
+    width: calc(100% - 140px);
+    min-width: 200px;
+}
+
+/* Navegación */
+.form-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.form-nav button,
+.form-nav input {
+    margin-top: 0;
+}
+
+#btnSiguiente {
+    background-color: var(--color-accent);
+    color: #FFFFFF;
+    margin-left: auto;
+}
+
+#btnSiguiente:hover {
+    background-color: var(--color-accent-hover);
+}
+
+.btn-secondary {
+    background-color: var(--color-secondary);
+    color: #FFFFFF;
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-primary);
+}
+
+#accionesFinales {
+    margin-left: auto;
+}
+
+/* Errores en rojo */
+.error-msg {
+    display: block;
+    color: var(--color-error);
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 4px 0 6px;
+}
+
+.error-msg::before {
+    content: "⚠ ";
+}
+
+input.invalid,
+select.invalid {
+    border-color: var(--color-error) !important;
+    background-color: var(--color-error-bg) !important;
+}
+
+input.invalid:focus,
+select.invalid:focus {
+    box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.15) !important;
+}
+
+/* Mensaje de éxito */
+.alert-success {
+    background-color: var(--color-success-bg);
+    color: var(--color-success);
+    border: 1px solid var(--color-success);
+    border-left: 6px solid var(--color-success);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    animation: aparecer 0.3s ease;
+}
+
+.alert-success[hidden],
+#accionesFinales[hidden] {
+    display: none;
+}

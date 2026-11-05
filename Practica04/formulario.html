@@ -14,101 +14,120 @@
         <p>Complete los campos para solicitar una cuenta en el sistema</p>
     </header>
     <main>
-        <form action="" method="post">
-            <fieldset>
-                <legend>Datos Personales</legend>
+        <!-- Indicador de pasos (nuevo) -->
+<ol id="stepper" class="stepper">
+    <li class="active">Personales</li>
+    <li>Contacto</li>
+    <li>Ubicación</li>
+    <li>Acceso</li>
+</ol>
 
-                <label for="Nombre">Nombre:</label> <br>
-                <input type="text" name="Nombre" id="Nombre" placeholder="ej: Erick" required><br>
+<div id="mensajeExito" class="alert-success" role="status" hidden>
+    ✔ ¡Solicitud enviada correctamente! Revisaremos tus datos y te contactaremos pronto.
+</div>
 
-                <label for="apPaterno">Apellido Paterno:</label><br>
-                <input type="text" name="apPaterno" id="apPaterno" placeholder="ej: Cruz" required><br>
+<form action="" method="post" id="formRegistro" novalidate>
+    <fieldset class="step">
+        <legend>Datos Personales</legend>
 
-                <label for="apMaterno">Apellido Materno:</label><br>
-                <input type="text" name="apMaterno" id="apMaterno" placeholder="Opcional"><br>
+        <label for="Nombre">Nombre:</label> <br>
+        <input type="text" name="Nombre" id="Nombre" placeholder="ej: Erick" required><br>
 
-                <label for="fechaNac">Fecha de Nacimiento:</label><br>
-                <input type="date" name="fechaNac" id="fechaNac" required><br>
+        <label for="apPaterno">Apellido Paterno:</label><br>
+        <input type="text" name="apPaterno" id="apPaterno" placeholder="ej: Cruz" required><br>
 
-                <label for="genero">Género: </label><br>
-                <select name="genero" id="genero" required>
-                    <option value="M">Masculino</option>
-                    <option value="F">Femenino</option>
-                    <option value="X">Prefiero no decirlo</option>
-                </select><br>
-            </fieldset>
+        <label for="apMaterno">Apellido Materno:</label><br>
+        <input type="text" name="apMaterno" id="apMaterno" placeholder="Opcional"><br>
 
-            <fieldset>
-                <legend>Datos de Contacto</legend>
+        <label for="fechaNac">Fecha de Nacimiento:</label><br>
+        <input type="date" name="fechaNac" id="fechaNac" required><br>
 
-                <label for="correo">Correo electrónico:</label><br>
-                <input type="email" name="correo" id="correo" placeholder="ej: estoyloco@gmail" required><br>
+        <label for="genero">Género: </label><br>
+        <select name="genero" id="genero" required>
+            <option value="" disabled selected>Selecciona una opción</option>
+            <option value="M">Masculino</option>
+            <option value="F">Femenino</option>
+            <option value="X">Prefiero no decirlo</option>
+        </select><br>
+    </fieldset>
 
-                <label for="telefonoMovil">Telefono móvil</label><br>
-                <input type="text" name="telefonoMovil" id="telefonoMovil" placeholder="ej: (55) 123-567-1234"
-                    required><br>
+    <fieldset class="step">
+        <legend>Datos de Contacto</legend>
 
-                <label for="telefonoFijo">Telefono fijo</label><br>
-                <input type="text" name="telefonoFijo" id="telefonoFijo" placeholder="Opcional"><br>
+        <label for="correo">Correo electrónico:</label><br>
+        <input type="email" name="correo" id="correo" placeholder="ej: estoyloco@gmail.com" required><br>
 
-                <label for="horarioContactoInicio">Favor de contactar en el horario: </label>
-                <input type="time" name="horarioContactoInicio" id="horarioContactoInicio" required>
-                <input type="time" name="horarioContactoFin" id="horarioContactoFin"><br>
+        <label for="telefonoMovil">Teléfono móvil</label><br>
+        <input type="text" name="telefonoMovil" id="telefonoMovil" placeholder="ej: (55) 123-567-1234"
+            required><br>
 
-                <h4>Redes Sociales</h4>
-                <input type="checkbox" name="socialNetworks" id="socialNetworks">
-                <label for="urlFacebook">Facebook:</label>
-                <input type="url" placeholder="https://www.facebook.com/userName">
-                <br>
-                <input type="checkbox" name="socialNetworks" id="socialNetworks">
-                <label for="urlLinkedin">Linkedn:</label>
-                <input type="url" placeholder="https://www.linkdn.com/userName">
-                <br>
-                <input type="checkbox" name="socialNetworks" id="socialNetworks">
-                <label for="urlWhatsapp">Whatsapp: (Cargar QR)</label>
-                <input type="file" name="whatsAppQR" id="whatsAppQR">
+        <label for="telefonoFijo">Teléfono fijo</label><br>
+        <input type="text" name="telefonoFijo" id="telefonoFijo" placeholder="Opcional"><br>
 
-            </fieldset>
+        <label for="horarioContactoInicio">Favor de contactar en el horario: </label>
+        <input type="time" name="horarioContactoInicio" id="horarioContactoInicio" required>
+        <input type="time" name="horarioContactoFin" id="horarioContactoFin"><br>
 
-            <fieldset>
-                <legend>Datos de Ubicación</legend>
+        <h4>Redes Sociales</h4>
+        <input type="checkbox" name="socialNetworks" id="chkFacebook">
+        <label for="urlFacebook">Facebook:</label>
+        <input type="url" name="urlFacebook" id="urlFacebook" placeholder="https://www.facebook.com/userName">
+        <br>
+        <input type="checkbox" name="socialNetworks" id="chkLinkedin">
+        <label for="urlLinkedin">Linkedin:</label>
+        <input type="url" name="urlLinkedin" id="urlLinkedin" placeholder="https://www.linkedin.com/in/userName">
+        <br>
+        <input type="checkbox" name="socialNetworks" id="chkWhatsapp">
+        <label for="whatsAppQR">Whatsapp: (Cargar QR)</label>
+        <input type="file" name="whatsAppQR" id="whatsAppQR" accept="image/*">
+    </fieldset>
 
-                <label for="direccion">Dirección:</label>
-                <input type="text" name="direccion" id="direccion" placeholder="Calle, Número, Colonia" required><br>
+    <fieldset class="step">
+        <legend>Datos de Ubicación</legend>
 
-                <label for="pais">País:</label>
-                <input type="text" name="pais" id="pais" placeholder="México" required><br>
+        <label for="direccion">Dirección:</label><br>
+        <input type="text" name="direccion" id="direccion" placeholder="Calle, Número, Colonia" required><br>
 
-                <label for="estado">Estado:</label>
-                <input type="text" name="estado" id="estado" placeholder="Ciudad de México" required><br>
+        <label for="pais">País:</label><br>
+        <input type="text" name="pais" id="pais" placeholder="México" required><br>
 
-                <label for="ciudad">Ciudad:</label>
-                <input type="text" name="ciudad" id="ciudad" placeholder="Ciudad de México" required><br>
+        <label for="estado">Estado:</label><br>
+        <input type="text" name="estado" id="estado" placeholder="Ciudad de México" required><br>
 
-                <label for="codigoPostal">Código Postal:</label>
-                <input type="text" name="codigoPostal" id="codigoPostal" placeholder="01234" required><br>
-            </fieldset>
+        <label for="ciudad">Ciudad:</label><br>
+        <input type="text" name="ciudad" id="ciudad" placeholder="Ciudad de México" required><br>
 
-            <fieldset>
-                <legend>Datos de Acceso</legend>
-                <label for="usuario">Usuario:</label>
-                <input type="text" name="usuario" id="usuario" placeholder="estoyLocoWueric" required><br>
+        <label for="codigoPostal">Código Postal:</label><br>
+        <input type="text" name="codigoPostal" id="codigoPostal" placeholder="01234" maxlength="5" required><br>
+    </fieldset>
 
-                <label for="password">Contraseña:</label>
-                <input type="password" name="password" id="password" placeholder="********" required><br>
+    <fieldset class="step">
+        <legend>Datos de Acceso</legend>
+        <label for="usuario">Usuario:</label><br>
+        <input type="text" name="usuario" id="usuario" placeholder="estoyLocoWueric" required><br>
 
-                <label for="confirmarPassword">Confirmar Contraseña:</label>
-                <input type="password" name="confirmarPassword" id="confirmarPassword" placeholder="********"
-                    required><br>
-            </fieldset>
+        <label for="password">Contraseña:</label><br>
+        <input type="password" name="password" id="password" placeholder="********" required><br>
 
-            <br>
-            <input type="checkbox" value="validado"> Acepto los términos y condiciones del uso de la plataforma
-            MecaGest.
-            <br><br>
-            <input type="submit" value="Enviar Solicitud" disabled>
+        <label for="confirmarPassword">Confirmar Contraseña:</label><br>
+        <input type="password" name="confirmarPassword" id="confirmarPassword" placeholder="********"
+            required><br>
+
+        <br>
+        <input type="checkbox" id="terminos" value="validado">
+        <label for="terminos">Acepto los términos y condiciones del uso de la plataforma MecaGest.</label>
+    </fieldset>
+
+    <!-- Navegación (nuevo) -->
+    <div class="form-nav">
+        <button type="button" id="btnAnterior" class="btn-secondary">← Anterior</button>
+        <button type="button" id="btnSiguiente">Siguiente →</button>
+        <span id="accionesFinales" hidden>
+            <input type="submit" value="Enviar Solicitud">
             <input type="reset" value="Limpiar Formulario">
-        </form>
+        </span>
+    </div>
+</form>
 
         <br><br>
         <h2>Formularios para ver todos los tipos de formularios, no son parte de Registro de usuarios</h2>
@@ -335,3 +354,4 @@
 </body>
 
 </html>
+<script src="assets/scripts/script.js"></script>
