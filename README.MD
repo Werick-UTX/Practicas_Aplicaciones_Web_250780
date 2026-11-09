@@ -14,6 +14,6 @@
 |2.|Mi Primer pagina web| realizacion de la primer página web | 50 |🟢Concluida|
 |3.|Portafolio web | Realización de portafolio web|50|🟢 Concluida|
 |4.|Formulario de registro de Nuevos Usuarios | Realización de portafolio web|??|🟡En progreso|
-|5.|Formulario de registro de Nuevos Usuarios implementando php| Realización de portafolio web|??|🟡En progreso|
+|5.|Formulario de registro de Nuevos Usuarios implementando php| Realización formulario web|??|🟡En progreso|
 
 Periodo: Septiembre - Diciembre 2026
