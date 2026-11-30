@@ -1,0 +1,36 @@
+PRACTICA 05 - CRUD DE USUARIOS (PHP procedural + MySQLi + HTML puro)
+
+INSTALACION
+1. Copia la carpeta practica05 dentro de C:\xampp\htdocs\
+2. Enciende Apache y MySQL en XAMPP.
+3. Crea la base de datos "xmapp" en phpMyAdmin (la tabla se crea sola).
+   Si tu usuario/contrasena de MySQL no son root / (vacia), edita conexion.php.
+4. Abre http://localhost/practica05/
+
+ARCHIVOS
+ index.php      Redirige a login o al listado
+ conexion.php   Conexion MySQLi, sesion y creacion automatica de la tabla
+ funciones.php  Validaciones y campos del formulario (compartidos)
+ registro.php   Registro (Create)
+ login.php      Inicio de sesion (rechaza cuentas desactivadas)
+ usuarios.php   Listado (Read)
+ editar.php     Edicion (Update). Contrasena vacia = no se cambia
+ estado.php     Activar / desactivar (UPDATE activo)
+ eliminar.php   Eliminacion FISICA: DELETE FROM usuarios WHERE id = ?
+ logout.php     Cierre de sesion
+ hola_mundo.php Ejercicio anterior (antes era index.php)
+ base_datos.sql / verificacion.sql  Scripts de apoyo
+
+PRUEBAS SUGERIDAS (contrasena de todos: Prueba123)
+ Registrar desde registro.php: usuario1 ... usuario5
+   (correos distintos, ej. u1@correo.com ... u5@correo.com; telefono de 10 digitos)
+ 1. Inicia sesion con usuario1.
+ 2. Edita a usuario2 (cambia nombre/correo) y verifica el cambio.
+ 3. Desactiva a usuario3 -> cierra sesion -> intenta entrar con usuario3:
+    debe decir que la cuenta esta desactivada.
+ 4. Elimina a usuario5 (boton Eliminar > confirmar).
+ 5. En phpMyAdmin ejecuta verificacion.sql: usuario5 ya no existe (0 filas).
+
+NOTAS
+ - No puedes desactivar ni eliminar tu propia cuenta (la que tiene la sesion abierta).
+ - Contrasenas guardadas con password_hash(); consultas con sentencias preparadas.
