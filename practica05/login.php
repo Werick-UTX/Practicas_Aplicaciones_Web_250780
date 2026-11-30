@@ -37,24 +37,35 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Iniciar sesion</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión</title>
+    <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-    <h2>Iniciar sesion</h2>
+    <header>
+        <h2>MecaGest</h2>
+        <p>Inicia sesión para administrar los usuarios</p>
+    </header>
 
-    <?php mostrar_mensaje(); ?>
-    <?php if ($error != "") { echo "<p><b>" . esc($error) . "</b></p>"; } ?>
+    <main class="angosto">
+        <?php mostrar_mensaje(); ?>
+        <?php if ($error != "") { echo '<p class="error-msg">' . esc($error) . '</p>'; } ?>
 
-    <form method="post" action="login.php">
-        <p>Usuario:<br>
-        <input type="text" name="usuario" value="<?php echo isset($usuario) ? esc($usuario) : ""; ?>"></p>
+        <form method="post" action="login.php">
+            <fieldset>
+                <legend>Acceso</legend>
 
-        <p>Contrasena:<br>
-        <input type="password" name="password"></p>
+                <label for="usuario">Usuario:</label><br>
+                <input type="text" name="usuario" id="usuario" value="<?php echo isset($usuario) ? esc($usuario) : ""; ?>"><br>
 
-        <input type="submit" value="Entrar">
-    </form>
+                <label for="password">Contraseña:</label><br>
+                <input type="password" name="password" id="password"><br>
 
-    <p><a href="registro.php">Registrarse</a></p>
+                <input type="submit" value="Entrar">
+            </fieldset>
+        </form>
+
+        <p><a href="registro.php">Registrarse</a></p>
+    </main>
 </body>
 </html>

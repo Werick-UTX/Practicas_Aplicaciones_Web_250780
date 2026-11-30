@@ -8,9 +8,9 @@
 <body>
    
     <?php
+    require "bd/conexion.php";
     $name = "erick";
     $carrera_estudia = "T.S.U Desarrollo de Software Multiplataforma";
-
     echo "<h1>Hola Mundo</h1>";
     echo "<h2>Estas usando la version de PHP:". phpversion() ."</h2>";
     ?>

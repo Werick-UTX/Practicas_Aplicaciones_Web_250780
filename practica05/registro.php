@@ -36,18 +36,25 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro de usuario</title>
+    <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-    <h2>Registro de usuario</h2>
+    <header>
+        <h2>Registro de Nuevos Usuarios</h2>
+        <p>Complete los campos para crear una cuenta en el sistema</p>
+    </header>
 
-    <?php foreach ($errores as $err) { echo "<p><b>" . esc($err) . "</b></p>"; } ?>
+    <main>
+        <?php foreach ($errores as $err) { echo '<p class="error-msg">' . esc($err) . '</p>'; } ?>
 
-    <form method="post" action="registro.php">
-        <?php campos_usuario($datos, false); ?>
-        <input type="submit" value="Registrar">
-    </form>
+        <form method="post" action="registro.php">
+            <?php campos_usuario($datos, false); ?>
+            <input type="submit" value="Registrar">
+        </form>
 
-    <p><a href="login.php">Ya tengo cuenta (Iniciar sesion)</a></p>
+        <p><a href="login.php">Ya tengo cuenta (Iniciar sesión)</a></p>
+    </main>
 </body>
 </html>

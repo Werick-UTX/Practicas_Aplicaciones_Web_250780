@@ -1,6 +1,10 @@
 <?php
-require "conexion.php";
-require "funciones.php";
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
+require_once "conexion.php";
+require_once "funciones.php";
+
 requerir_sesion();
 
 $id = isset($_REQUEST['id']) ? (int)$_REQUEST['id'] : 0;
@@ -65,19 +69,26 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar usuario</title>
+    <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-    <h2>Editar usuario (ID <?php echo $id; ?>)</h2>
+    <header>
+        <h2>Editar Usuario</h2>
+        <p>Modificando la cuenta con ID <?php echo $id; ?></p>
+    </header>
 
-    <?php foreach ($errores as $err) { echo "<p><b>" . esc($err) . "</b></p>"; } ?>
+    <main>
+        <?php foreach ($errores as $err) { echo '<p class="error-msg">' . esc($err) . '</p>'; } ?>
 
-    <form method="post" action="editar.php">
-        <input type="hidden" name="id" value="<?php echo $id; ?>">
-        <?php campos_usuario($datos, true); ?>
-        <input type="submit" value="Guardar cambios">
-    </form>
+        <form method="post" action="editar.php">
+            <input type="hidden" name="id" value="<?php echo $id; ?>">
+            <?php campos_usuario($datos, true); ?>
+            <input type="submit" value="Guardar cambios">
+        </form>
 
-    <p><a href="usuarios.php">Volver al listado</a></p>
+        <p><a href="usuarios.php">Volver al listado</a></p>
+    </main>
 </body>
 </html>

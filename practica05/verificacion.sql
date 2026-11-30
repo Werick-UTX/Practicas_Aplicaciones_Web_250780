@@ -1,5 +1,5 @@
 -- Consultas para la evidencia de la practica (ejecutar en phpMyAdmin > SQL)
-USE xmapp;
+USE dblogin;
 
 -- 1) Despues de registrar los 5 usuarios: deben aparecer 5 filas
 SELECT id, nombre, ap_paterno, usuario, correo, activo FROM usuarios;

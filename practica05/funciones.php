@@ -19,13 +19,7 @@ function poner_mensaje($texto) {
     $_SESSION['mensaje'] = $texto;
 }
 
-// Muestra (y borra) el mensaje guardado
-function mostrar_mensaje() {
-    if (isset($_SESSION['mensaje'])) {
-        echo "<p><b>" . esc($_SESSION['mensaje']) . "</b></p>";
-        unset($_SESSION['mensaje']);
-    }
-}
+
 
 // Valor de un campo POST (o cadena vacia)
 function post($campo) {
@@ -74,43 +68,63 @@ function validar_usuario($d, $password_obligatoria) {
     return $e;
 }
 
+// Muestra (y borra) el mensaje guardado
+function mostrar_mensaje() {
+    if (isset($_SESSION['mensaje'])) {
+        echo '<div class="alerta">' . esc($_SESSION['mensaje']) . '</div>';
+        unset($_SESSION['mensaje']);
+    }
+}
+
 // Imprime los campos del formulario de usuario (registro y edicion)
 function campos_usuario($d, $es_edicion) {
     ?>
-    <p>Nombre:<br>
-    <input type="text" name="nombre" value="<?php echo esc($d['nombre']); ?>"></p>
+    <fieldset>
+        <legend>Datos Personales</legend>
 
-    <p>Apellido paterno:<br>
-    <input type="text" name="ap_paterno" value="<?php echo esc($d['ap_paterno']); ?>"></p>
+        <label for="nombre">Nombre:</label><br>
+        <input type="text" name="nombre" id="nombre" value="<?php echo esc($d['nombre']); ?>"><br>
 
-    <p>Apellido materno (opcional):<br>
-    <input type="text" name="ap_materno" value="<?php echo esc($d['ap_materno']); ?>"></p>
+        <label for="ap_paterno">Apellido paterno:</label><br>
+        <input type="text" name="ap_paterno" id="ap_paterno" value="<?php echo esc($d['ap_paterno']); ?>"><br>
 
-    <p>Fecha de nacimiento:<br>
-    <input type="date" name="fecha_nac" value="<?php echo esc($d['fecha_nac']); ?>"></p>
+        <label for="ap_materno">Apellido materno (opcional):</label><br>
+        <input type="text" name="ap_materno" id="ap_materno" value="<?php echo esc($d['ap_materno']); ?>"><br>
 
-    <p>Genero:<br>
-    <select name="genero">
-        <option value="">-- Selecciona --</option>
-        <option value="M" <?php if ($d['genero'] == "M") echo "selected"; ?>>Masculino</option>
-        <option value="F" <?php if ($d['genero'] == "F") echo "selected"; ?>>Femenino</option>
-        <option value="X" <?php if ($d['genero'] == "X") echo "selected"; ?>>Prefiero no decirlo</option>
-    </select></p>
+        <label for="fecha_nac">Fecha de nacimiento:</label><br>
+        <input type="date" name="fecha_nac" id="fecha_nac" value="<?php echo esc($d['fecha_nac']); ?>"><br>
 
-    <p>Correo electronico:<br>
-    <input type="text" name="correo" value="<?php echo esc($d['correo']); ?>"></p>
+        <label for="genero">Género:</label><br>
+        <select name="genero" id="genero">
+            <option value="">-- Selecciona --</option>
+            <option value="M" <?php if ($d['genero'] == "M") echo "selected"; ?>>Masculino</option>
+            <option value="F" <?php if ($d['genero'] == "F") echo "selected"; ?>>Femenino</option>
+            <option value="X" <?php if ($d['genero'] == "X") echo "selected"; ?>>Prefiero no decirlo</option>
+        </select>
+    </fieldset>
 
-    <p>Telefono (10 digitos):<br>
-    <input type="text" name="telefono" value="<?php echo esc($d['telefono']); ?>"></p>
+    <fieldset>
+        <legend>Datos de Contacto</legend>
 
-    <p>Usuario:<br>
-    <input type="text" name="usuario" value="<?php echo esc($d['usuario']); ?>"></p>
+        <label for="correo">Correo electrónico:</label><br>
+        <input type="text" name="correo" id="correo" value="<?php echo esc($d['correo']); ?>"><br>
 
-    <p>Contrasena<?php if ($es_edicion) echo " (dejala vacia para no cambiarla)"; ?>:<br>
-    <input type="password" name="password"></p>
+        <label for="telefono">Teléfono (10 dígitos):</label><br>
+        <input type="text" name="telefono" id="telefono" value="<?php echo esc($d['telefono']); ?>">
+    </fieldset>
 
-    <p>Confirmar contrasena:<br>
-    <input type="password" name="password2"></p>
+    <fieldset>
+        <legend>Datos de Acceso</legend>
+
+        <label for="usuario">Usuario:</label><br>
+        <input type="text" name="usuario" id="usuario" value="<?php echo esc($d['usuario']); ?>"><br>
+
+        <label for="password">Contraseña<?php if ($es_edicion) echo " (déjala vacía para no cambiarla)"; ?>:</label><br>
+        <input type="password" name="password" id="password"><br>
+
+        <label for="password2">Confirmar contraseña:</label><br>
+        <input type="password" name="password2" id="password2">
+    </fieldset>
     <?php
 }
 

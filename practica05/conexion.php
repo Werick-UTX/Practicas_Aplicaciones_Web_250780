@@ -4,7 +4,7 @@
 $db_host = "localhost";
 $db_user = "root";
 $db_pass = "";
-$db_name = "xmapp";   // Base de datos que tu creas en phpMyAdmin
+$db_name = "dblogin";   // Base de datos que tu creas en phpMyAdmin
 
 // Los errores de MySQL los manejamos nosotros con if(), no con excepciones
 mysqli_report(MYSQLI_REPORT_OFF);

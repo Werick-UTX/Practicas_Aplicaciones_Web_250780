@@ -44,21 +44,29 @@ if ($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['confirmar'])) {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Eliminar usuario</title>
+    <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-    <h2>Eliminar usuario</h2>
+    <header>
+        <h2>Eliminar Usuario</h2>
+        <p>Esta acción borra el registro de la base de datos</p>
+    </header>
 
-    <p>Vas a eliminar DEFINITIVAMENTE a:
-       <b><?php echo esc($u['nombre'] . " " . $u['ap_paterno']); ?></b>
-       (usuario: <?php echo esc($u['usuario']); ?>).</p>
-    <p>Esta accion no se puede deshacer.</p>
+    <main class="angosto">
+        <p class="error-msg">
+            Vas a eliminar DEFINITIVAMENTE a
+            <?php echo esc($u['nombre'] . " " . $u['ap_paterno']); ?>
+            (usuario: <?php echo esc($u['usuario']); ?>). Esta acción no se puede deshacer.
+        </p>
 
-    <form method="post" action="eliminar.php">
-        <input type="hidden" name="id" value="<?php echo (int)$u['id']; ?>">
-        <input type="submit" name="confirmar" value="Si, eliminar">
-    </form>
+        <form method="post" action="eliminar.php">
+            <input type="hidden" name="id" value="<?php echo (int)$u['id']; ?>">
+            <input type="submit" class="btn-peligro" name="confirmar" value="Sí, eliminar">
+        </form>
 
-    <p><a href="usuarios.php">Cancelar</a></p>
+        <p><a href="usuarios.php">Cancelar</a></p>
+    </main>
 </body>
 </html>

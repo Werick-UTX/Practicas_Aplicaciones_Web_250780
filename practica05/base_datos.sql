@@ -1,6 +1,6 @@
 -- Opcional: la app crea esta tabla sola al abrirse (conexion.php).
--- Si prefieres crearla a mano, ejecuta esto dentro de la base de datos xmapp.
-USE xmapp;
+-- Si prefieres crearla a mano, ejecuta esto dentro de la base de datos dblogin.
+USE dblogin;
 
 CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
