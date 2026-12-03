@@ -419,3 +419,47 @@ select.invalid:focus {
 #accionesFinales[hidden] {
     display: none;
 }
+
+/* Mostrar / ocultar contraseña */
+.pw-wrap {
+    position: relative;
+    max-width: 400px;
+}
+
+#formRegistro .pw-wrap input[type="password"],
+#formRegistro .pw-wrap input[type="text"] {
+    padding-right: 48px;
+}
+
+#formRegistro .pw-toggle {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    height: 40px;
+    margin: 0;
+    padding: 0 12px;
+    background: transparent;
+    color: var(--color-secondary);
+    font-size: 1.1rem;
+}
+
+#formRegistro .pw-toggle.shown::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    border-top: 2px solid var(--color-secondary);
+    transform: rotate(-35deg);
+}
+
+/* Edad calculada */
+.age-info {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.age-info.adult { color: #2E7D32; }
+.age-info.minor { color: var(--color-accent); }
