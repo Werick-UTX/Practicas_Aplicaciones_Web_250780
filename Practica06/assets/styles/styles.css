@@ -1,0 +1,562 @@
+/* ==========================================================================
+   MecaGest - Sistema de Gestión de Taller Mecánico
+   Estilo: Minimalista Industrial / Prácticas Académicas
+   ========================================================================== */
+
+/* 1. Variables Globales y Paleta de Colores */
+:root {
+    --color-primary: #1A2530;        /* Azul Oscuro Tecnológico */
+    --color-primary-hover: #10171E;  
+    --color-accent: #E65100;         /* Naranja Industrial */
+    --color-accent-hover: #BF3600;   
+    --color-secondary: #455A64;      /* Gris Acero */
+    --color-secondary-light: #ECEFF1;/* Gris Acero muy claro */
+    --color-border: #CFD8DC;         /* Gris Acero de Borde */
+    --color-text: #212121;           /* Grafito Texto Principal */
+    --color-text-muted: #546E7A;     /* Grafito Secundario */
+    --color-bg-body: #F4F6F8;        /* Fondo General Fondo Neutro */
+    --color-bg-card: #FFFFFF;        /* Blanco para contenedores */
+    --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --transition-fast: 0.2s ease-in-out;
+}
+
+/* 2. Reset Básico y Estilos Generales */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background-color: var(--color-bg-body);
+    color: var(--color-text);
+    line-height: 1.6;
+    padding: 20px 15px;
+}
+
+main {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* 3. Encabezados y Secciones */
+header {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    padding: 25px 20px;
+    border-radius: var(--radius-md);
+    text-align: center;
+    margin-bottom: 25px;
+    box-shadow: var(--shadow-soft);
+    border-left: 6px solid var(--color-accent); /* Acento industrial */
+}
+
+header h2 {
+    font-size: 2.8rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
+    color:var(--color-accent)
+}
+
+header p {
+    color: var(--color-secondary-light);
+    font-size: 1rem;
+}
+
+h2 {
+    color: var(--color-primary);
+    margin: 25px 0 15px 0;
+    font-size: 1.4rem;
+}
+
+h4 {
+    color: var(--color-secondary);
+    margin: 15px 0 10px 0;
+}
+
+/* 4. Estructura de Formularios y Fieldsets */
+form {
+    margin-bottom: 30px;
+}
+
+fieldset {
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 20px 25px;
+    margin-bottom: 25px;
+    box-shadow: var(--shadow-soft);
+}
+
+legend {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    padding: 6px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* 5. Etiquetas y Controles de Entrada (Inputs) */
+label {
+    display: inline-block;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    margin-top: 10px;
+    margin-bottom: 4px;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="week"],
+input[type="number"],
+input[type="url"],
+select {
+    width: 100%;
+    max-width: 400px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    color: var(--color-text);
+    background-color: #FAFAFA;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+input[type="datetime-local"]:focus,
+input[type="month"]:focus,
+input[type="week"]:focus,
+input[type="number"]:focus,
+input[type="url"]:focus,
+select:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(230, 81, 0, 0.15);
+}
+
+/* Sobrescribir estilos para inputs inline (Fechas y horas continuas) */
+input[type="time"] {
+    width: auto;
+    display: inline-block;
+    margin-right: 8px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--color-accent);
+    transform: scale(1.1);
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+/* Inputs tipo Archivo y Color */
+input[type="file"] {
+    padding: 6px;
+    font-size: 0.85rem;
+    color: var(--color-secondary);
+}
+
+input[type="color"] {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    width: 40px;
+    height: 35px;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+/* 6. Botones e Interacciones */
+input[type="submit"],
+input[type="reset"],
+button {
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), transform 0.1s ease;
+    margin-top: 10px;
+    margin-right: 8px;
+}
+
+/* Botón Principal (Naranja) */
+input[type="submit"],
+#requestTool,
+#verCitas {
+    background-color: var(--color-accent);
+    color: #FFFFFF;
+}
+
+input[type="submit"]:hover:not(:disabled),
+#requestTool:hover,
+#verCitas:hover {
+    background-color: var(--color-accent-hover);
+}
+
+/* Botones Secundarios */
+input[type="reset"],
+#muteSounds {
+    background-color: var(--color-secondary);
+    color: #FFFFFF;
+}
+
+input[type="reset"]:hover,
+#muteSounds:hover {
+    background-color: var(--color-primary);
+}
+
+/* Estado Deshabilitado */
+button:disabled,
+input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    filter: grayscale(40%);
+}
+
+/* 7. Tablas de Datos */
+table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin-top: 15px;
+    margin-bottom: 10px;
+    background-color: #FFFFFF;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--color-border) !important;
+}
+
+th, td {
+    border: 1px solid var(--color-border) !important;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+th {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background-color: #F8F9FA;
+}
+
+tr:hover {
+    background-color: #ECEFF1;
+}
+
+/* 8. Estilos para Foto de Perfil / Imagen */
+#userPhoto {
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    margin-top: 8px;
+    padding: 2px;
+    background-color: #FFFFFF;
+}
+
+/* ==========================================================================
+   9. Formulario por pasos, validación y mensajes
+   ========================================================================== */
+:root {
+    --color-error: #C62828;
+    --color-error-bg: #FDECEA;
+    --color-success: #2E7D32;
+    --color-success-bg: #E8F5E9;
+}
+
+/* Indicador de pasos */
+.stepper {
+    display: flex;
+    list-style: none;
+    gap: 8px;
+    margin-bottom: 25px;
+    counter-reset: paso;
+}
+
+.stepper li {
+    flex: 1;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    padding-top: 6px;
+    border-top: 4px solid var(--color-border);
+    counter-increment: paso;
+    transition: all var(--transition-fast);
+}
+
+.stepper li::before {
+    content: counter(paso) ". ";
+}
+
+.stepper li.active {
+    color: var(--color-accent);
+    border-top-color: var(--color-accent);
+}
+
+.stepper li.done {
+    color: var(--color-success);
+    border-top-color: var(--color-success);
+}
+
+/* Solo el formulario de registro oculta/muestra pasos */
+#formRegistro .step {
+    display: none;
+}
+
+#formRegistro .step.active {
+    display: block;
+    animation: aparecer 0.3s ease;
+}
+
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+#formRegistro input[type="url"] {
+    display: inline-block;
+    width: calc(100% - 140px);
+    min-width: 200px;
+}
+
+/* Navegación */
+.form-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.form-nav button,
+.form-nav input {
+    margin-top: 0;
+}
+
+#btnSiguiente {
+    background-color: var(--color-accent);
+    color: #FFFFFF;
+    margin-left: auto;
+}
+
+#btnSiguiente:hover {
+    background-color: var(--color-accent-hover);
+}
+
+.btn-secondary {
+    background-color: var(--color-secondary);
+    color: #FFFFFF;
+}
+
+.btn-secondary:hover {
+    background-color: var(--color-primary);
+}
+
+#accionesFinales {
+    margin-left: auto;
+}
+
+/* Errores en rojo */
+.error-msg {
+    display: block;
+    color: var(--color-error);
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 4px 0 6px;
+}
+
+.error-msg::before {
+    content: "⚠ ";
+}
+
+input.invalid,
+select.invalid {
+    border-color: var(--color-error) !important;
+    background-color: var(--color-error-bg) !important;
+}
+
+input.invalid:focus,
+select.invalid:focus {
+    box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.15) !important;
+}
+
+/* Mensaje de éxito */
+.alert-success {
+    background-color: var(--color-success-bg);
+    color: var(--color-success);
+    border: 1px solid var(--color-success);
+    border-left: 6px solid var(--color-success);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    animation: aparecer 0.3s ease;
+}
+
+.alert-success[hidden],
+#accionesFinales[hidden] {
+    display: none;
+}
+
+/* Mostrar / ocultar contraseña */
+.pw-wrap {
+    position: relative;
+    max-width: 400px;
+}
+
+#formRegistro .pw-wrap input[type="password"],
+#formRegistro .pw-wrap input[type="text"] {
+    padding-right: 48px;
+}
+
+#formRegistro .pw-toggle {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    height: 40px;
+    margin: 0;
+    padding: 0 12px;
+    background: transparent;
+    color: var(--color-secondary);
+    font-size: 1.1rem;
+}
+
+#formRegistro .pw-toggle.shown::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    border-top: 2px solid var(--color-secondary);
+    transform: rotate(-35deg);
+}
+
+/* Edad calculada */
+.age-info {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.age-info.adult { color: #2E7D32; }
+.age-info.minor { color: var(--color-accent); }
+
+/* ==========================================================================
+   10. Practica 06: paneles, tarjetas, barra y avisos (suma a la P04)
+   ========================================================================== */
+main.angosto { max-width: 500px; }
+main.ancho { max-width: 1250px; }
+
+a { color: var(--color-accent); font-weight: 600; text-decoration: none; }
+a:hover { color: var(--color-accent-hover); text-decoration: underline; }
+
+.barra {
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 12px 18px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 20px;
+}
+.barra a { margin-left: 14px; }
+
+.alerta {
+    background-color: var(--color-success-bg);
+    color: var(--color-success);
+    border: 1px solid var(--color-success);
+    border-left: 6px solid var(--color-success);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.badge {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+    padding: 2px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-left: 6px;
+}
+
+.estado-activo { color: var(--color-success); font-weight: 700; }
+.estado-inactivo { color: var(--color-error); font-weight: 700; }
+.link-peligro { color: var(--color-error); }
+
+input[type="submit"].btn-secundario { background-color: var(--color-secondary); }
+input[type="submit"].btn-secundario:hover { background-color: var(--color-primary); }
+input[type="submit"].btn-peligro { background-color: var(--color-error); }
+input[type="submit"].btn-peligro:hover { background-color: #8E1B1B; }
+
+.tabla-scroll { overflow-x: auto; }
+td form { margin: 0; }
+td input[type="submit"] { margin: 0; padding: 6px 12px; font-size: 0.85rem; }
+
+.form-linea { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.form-linea select,
+.form-linea input[type="number"],
+.form-linea input[type="text"] { width: auto; max-width: none; margin: 0; }
+.form-linea input[type="number"] { width: 70px; }
+.form-linea input[type="text"] { width: 200px; }
+
+.tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 25px;
+}
+.tarjeta {
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-left: 6px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    box-shadow: var(--shadow-soft);
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+.tarjeta .numero {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+.tarjeta.alerta-tarjeta { border-left-color: var(--color-error); }
+.tarjeta.alerta-tarjeta .numero { color: var(--color-error); }
+
+.solo-lectura {
+    background-color: var(--color-secondary-light);
+    border-left: 6px solid var(--color-secondary);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
