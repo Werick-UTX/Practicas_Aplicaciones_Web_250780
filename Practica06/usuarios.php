@@ -1,9 +1,10 @@
 <?php
-// MecaGest - Practica 06: listado de usuarios (solo empleado).
+// MecaGest - Practica 06: listado de usuarios (solo admin).
 // Basado en usuarios.php de la Practica 05; agrega la columna de rol.
+// Solo el admin (manager) crea empleados y borra cuentas.
 require "conexion.php";
 require "funciones.php";
-requerir_rol('empleado');
+requerir_rol('admin');
 
 $res = mysqli_query($con, "SELECT id, nombre, ap_paterno, ap_materno, correo, telefono,
                            usuario, rol, activo, fecha_registro
@@ -27,10 +28,9 @@ $total = $res ? mysqli_num_rows($res) : 0;
     <main class="ancho">
         <div class="barra">
             Sesión iniciada como: <b><?php echo esc($_SESSION['usuario']); ?></b>
-            <span class="badge">Empleado</span>
-            <a href="panel_empleado.php">Panel</a>
-            <a href="citas.php">Citas</a>
-            <a href="registro.php">Registrar nuevo usuario</a>
+            <span class="badge">Admin</span>
+            <a href="panel_admin.php">Panel</a>
+            <a href="crear_empleado.php">Crear empleado</a>
             <a href="logout.php">Cerrar sesión</a>
         </div>
 
@@ -56,7 +56,7 @@ $total = $res ? mysqli_num_rows($res) : 0;
                 <td><?php echo (int)$u['id']; ?></td>
                 <td><?php echo esc($u['nombre'] . " " . $u['ap_paterno'] . " " . $u['ap_materno']); ?></td>
                 <td><?php echo esc($u['usuario']); ?></td>
-                <td><?php echo $u['rol'] === 'empleado' ? '<span class="badge">Empleado</span>' : 'Cliente'; ?></td>
+                <td><?php echo $u['rol'] === 'admin' ? '<span class="badge">Admin</span>' : ($u['rol'] === 'empleado' ? '<span class="badge">Empleado</span>' : 'Cliente'); ?></td>
                 <td><?php echo esc($u['correo']); ?></td>
                 <td><?php echo esc($u['telefono']); ?></td>
                 <td>

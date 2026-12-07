@@ -3,15 +3,15 @@
 
 USE dblogin;
 
--- 1) Cuentas de prueba y sus roles (deben ser 2: empleado y cliente)
-SELECT id, usuario, rol, activo FROM usuarios WHERE usuario IN ('empleado', 'cliente');
+-- 1) Cuentas de prueba y sus roles (deben ser 3: admin, empleado y cliente)
+SELECT id, usuario, rol, activo FROM usuarios WHERE usuario IN ('admin', 'empleado', 'cliente');
 
 -- 2) Catalogo inicial: 9 refacciones y 6 herramientas
 SELECT COUNT(*) AS total_refacciones FROM refacciones;
 SELECT COUNT(*) AS total_herramientas FROM herramientas;
 
--- 3) Stock de refacciones (despues de una salida, el stock baja)
-SELECT id, nombre, stock FROM refacciones ORDER BY id;
+-- 3) Stock y precio de refacciones (despues de una salida, el stock baja)
+SELECT id, nombre, stock, precio FROM refacciones ORDER BY id;
 
 -- 4) Disponibilidad de herramientas (disponible <= total siempre)
 SELECT id, nombre, stock_total, stock_disponible FROM herramientas ORDER BY id;

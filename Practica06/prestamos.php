@@ -164,7 +164,6 @@ $res_historial = mysqli_query($con,
             <a href="refacciones.php">Refacciones</a>
             <a href="herramientas.php">Herramientas</a>
             <a href="citas.php">Citas</a>
-            <a href="usuarios.php">Usuarios</a>
             <a href="logout.php">Cerrar sesión</a>
         </div>
 

@@ -3,13 +3,13 @@
 // Diseno: formulario por pasos de la Practica 04 (assets/styles/styles.css
 // y assets/scripts/registro.js). Logica: la de registro.php de la
 // Practica 05, ampliada con domicilio. El registro siempre crea cuentas
-// con rol "cliente": las cuentas de empleado solo las crea otro empleado
-// desde "Editar usuario".
+// con rol "cliente": las cuentas de empleado solo las crea el admin
+// (manager) desde "Crear empleado".
 require "conexion.php";
 require "funciones.php";
 
 if (isset($_SESSION['id'])) {
-    header("Location: " . ($_SESSION['rol'] === 'empleado' ? "panel_empleado.php" : "panel_cliente.php"));
+    header("Location: " . panel_por_rol($_SESSION['rol']));
     exit;
 }
 
@@ -178,7 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 <br>
                 <input type="checkbox" id="terminos" value="validado">
                 <label for="terminos">Acepto los términos y condiciones del uso de la plataforma MecaGest.</label>
-                <p>Tu cuenta se crea con rol <b>Cliente</b> (panel de solo lectura).</p>
+                <p>Tu cuenta se crea con rol <b>Cliente</b>: al entrar verás un bienvenido y tus citas para tu carro.</p>
             </fieldset>
 
             <div class="form-nav">

@@ -1,8 +1,9 @@
 <?php
 // MecaGest - Practica 06: panel del empleado.
-// Solo rol empleado. Resumen del taller + prestamos activos + refacciones
-// con stock bajo. Desde aqui se llega a refacciones, herramientas,
-// prestamos y usuarios.
+// Panel practico: 4 tarjetas de accion (una por modulo) y abajo lo
+// pendiente de hoy: prestamos por devolver, citas de hoy y refacciones
+// con stock bajo. La gestion de usuarios ya no esta aqui: la hace el
+// admin (manager) desde su panel.
 require "conexion.php";
 require "funciones.php";
 requerir_rol('empleado');
@@ -13,13 +14,14 @@ function contar($con, $sql) {
     return (int)$fila['total'];
 }
 
-$total_clientes = contar($con, "SELECT COUNT(*) AS total FROM usuarios WHERE rol = 'cliente' AND activo = 1");
-$total_empleados = contar($con, "SELECT COUNT(*) AS total FROM usuarios WHERE rol = 'empleado' AND activo = 1");
 $prestamos_activos = contar($con, "SELECT COUNT(*) AS total FROM prestamos WHERE estado = 'activo'");
 $refacciones_bajo_stock = contar($con, "SELECT COUNT(*) AS total FROM refacciones WHERE stock <= 5");
 $herramientas_disponibles = contar($con, "SELECT COALESCE(SUM(stock_disponible), 0) AS total FROM herramientas");
+$citas_hoy = contar($con, "SELECT COUNT(*) AS total FROM citas
+    WHERE estatus IN ('Programada', 'Reprogramada') AND DATE(fecha_cita) = CURDATE()");
+$citas_programadas = contar($con, "SELECT COUNT(*) AS total FROM citas WHERE estatus = 'Programada'");
 
-// Prestamos activos con cliente, herramienta y empleado que lo registro
+// Prestamos activos (para devolver rapido desde aqui)
 $res_prestamos = mysqli_query($con,
     "SELECT p.id, h.nombre AS herramienta, p.cantidad, p.fecha_prestamo,
             p.fecha_devolucion_prevista,
@@ -29,6 +31,16 @@ $res_prestamos = mysqli_query($con,
      JOIN usuarios e ON e.id = p.empleado_id
      WHERE p.estado = 'activo'
      ORDER BY p.fecha_prestamo DESC");
+
+// Citas de hoy
+$res_citas_hoy = mysqli_query($con,
+    "SELECT c.id, c.vehiculo_marca, c.vehiculo_modelo, c.vehiculo_anio,
+            c.servicio, c.fecha_cita, c.estatus,
+            CONCAT(u.nombre, ' ', u.ap_paterno) AS cliente
+     FROM citas c
+     JOIN usuarios u ON u.id = c.cliente_id
+     WHERE c.estatus IN ('Programada', 'Reprogramada') AND DATE(c.fecha_cita) = CURDATE()
+     ORDER BY c.fecha_cita ASC");
 
 // Refacciones con stock bajo (5 o menos)
 $res_bajo_stock = mysqli_query($con,
@@ -56,25 +68,46 @@ $res_bajo_stock = mysqli_query($con,
             <a href="herramientas.php">Herramientas</a>
             <a href="prestamos.php">Préstamos</a>
             <a href="citas.php">Citas</a>
-            <a href="usuarios.php">Usuarios</a>
             <a href="logout.php">Cerrar sesión</a>
         </div>
 
         <?php mostrar_mensaje(); ?>
 
-        <div class="tarjetas">
-            <div class="tarjeta"><span class="numero"><?php echo $total_clientes; ?></span>Clientes activos</div>
-            <div class="tarjeta"><span class="numero"><?php echo $total_empleados; ?></span>Empleados activos</div>
-            <div class="tarjeta"><span class="numero"><?php echo $prestamos_activos; ?></span>Préstamos activos</div>
-            <div class="tarjeta"><span class="numero"><?php echo $herramientas_disponibles; ?></span>Herramientas disponibles</div>
-            <div class="tarjeta alerta-tarjeta"><span class="numero"><?php echo $refacciones_bajo_stock; ?></span>Refacciones con stock bajo (≤ 5)</div>
+        <h2>¿Qué quieres hacer?</h2>
+        <div class="acciones">
+            <div class="accion">
+                <h3>Refacciones</h3>
+                <p>Inventario de piezas: entradas, salidas y precios.</p>
+                <p><b><?php echo $refacciones_bajo_stock; ?></b> con stock bajo (≤ 5)</p>
+                <p><a href="refacciones.php"><b>Ver inventario</b></a></p>
+            </div>
+            <div class="accion">
+                <h3>Herramientas</h3>
+                <p>Inventario de herramientas del taller.</p>
+                <p><b><?php echo $herramientas_disponibles; ?></b> disponibles</p>
+                <p><a href="herramientas.php"><b>Ver herramientas</b></a></p>
+            </div>
+            <div class="accion">
+                <h3>Préstamos</h3>
+                <p>Agarra una herramienta y marca su devolución.</p>
+                <p><b><?php echo $prestamos_activos; ?></b> activos (por devolver)</p>
+                <p><a href="prestamos.php"><b>Registrar préstamo</b></a></p>
+            </div>
+            <div class="accion">
+                <h3>Citas</h3>
+                <p>Gestiona las citas que piden los clientes.</p>
+                <p><b><?php echo $citas_hoy; ?></b> para hoy · <b><?php echo $citas_programadas; ?></b> programadas</p>
+                <p><a href="citas.php"><b>Ver citas</b></a></p>
+            </div>
         </div>
 
-        <h2>Préstamos activos</h2>
+        <h2>Pendientes de hoy</h2>
+
+        <h3>Préstamos por devolver</h3>
         <?php if ($res_prestamos && mysqli_num_rows($res_prestamos) > 0) { ?>
         <div class="tabla-scroll">
         <table>
-            <tr><th>Herramienta</th><th>Cantidad</th><th>La agarró</th><th>Fecha de préstamo</th><th>Devolución prevista</th></tr>
+            <tr><th>Herramienta</th><th>Cantidad</th><th>La agarró</th><th>Fecha de préstamo</th><th>Devolución prevista</th><th>Acción</th></tr>
             <?php while ($p = mysqli_fetch_assoc($res_prestamos)) { ?>
             <tr>
                 <td><?php echo esc($p['herramienta']); ?></td>
@@ -82,16 +115,43 @@ $res_bajo_stock = mysqli_query($con,
                 <td><?php echo esc($p['empleado']); ?></td>
                 <td><?php echo esc($p['fecha_prestamo']); ?></td>
                 <td><?php echo esc($p['fecha_devolucion_prevista'] ?: "Sin fecha"); ?></td>
+                <td>
+                    <form method="post" action="prestamos.php" onsubmit="return confirm('¿Marcar esta herramienta como devuelta?');">
+                        <input type="hidden" name="accion" value="devolver">
+                        <input type="hidden" name="prestamo_id" value="<?php echo (int)$p['id']; ?>">
+                        <input type="submit" value="Devolver">
+                    </form>
+                </td>
             </tr>
             <?php } ?>
         </table>
         </div>
-        <p><a href="prestamos.php">Ir a Préstamos (devolver o registrar uno nuevo)</a></p>
         <?php } else { ?>
         <p>No hay préstamos activos.</p>
         <?php } ?>
 
-        <h2>Refacciones con stock bajo</h2>
+        <h3>Citas de hoy</h3>
+        <?php if ($res_citas_hoy && mysqli_num_rows($res_citas_hoy) > 0) { ?>
+        <div class="tabla-scroll">
+        <table>
+            <tr><th>Hora</th><th>Cliente</th><th>Vehículo</th><th>Servicio</th><th>Estatus</th></tr>
+            <?php while ($c = mysqli_fetch_assoc($res_citas_hoy)) { ?>
+            <tr>
+                <td><?php echo esc(substr($c['fecha_cita'], 11, 5)); ?></td>
+                <td><?php echo esc($c['cliente']); ?></td>
+                <td><?php echo esc($c['vehiculo_marca'] . " " . $c['vehiculo_modelo'] . " " . $c['vehiculo_anio']); ?></td>
+                <td><?php echo esc($c['servicio']); ?></td>
+                <td><?php echo esc($c['estatus']); ?></td>
+            </tr>
+            <?php } ?>
+        </table>
+        </div>
+        <p><a href="citas.php">Ir a Citas (atender o reprogramar)</a></p>
+        <?php } else { ?>
+        <p>No hay citas para hoy.</p>
+        <?php } ?>
+
+        <h3>Refacciones con stock bajo</h3>
         <?php if ($res_bajo_stock && mysqli_num_rows($res_bajo_stock) > 0) { ?>
         <div class="tabla-scroll">
         <table>
@@ -105,10 +165,10 @@ $res_bajo_stock = mysqli_query($con,
             <?php } ?>
         </table>
         </div>
+        <p><a href="refacciones.php">Ir a Refacciones (registrar una entrada)</a></p>
         <?php } else { ?>
         <p>Ninguna refacción tiene stock bajo.</p>
         <?php } ?>
-        <p><a href="refacciones.php">Ir a Refacciones (agregar o descontar stock)</a></p>
     </main>
 </body>
 </html>

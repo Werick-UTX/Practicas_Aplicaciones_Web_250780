@@ -39,6 +39,33 @@ if ($_SERVER['REQUEST_METHOD'] == "POST" && post('accion') === "nueva") {
     }
 }
 
+// --- Eliminar refaccion -----------------------------------------------------
+// Solo se puede borrar si nunca tuvo movimientos: si ya se uso en el
+// taller, su historial debe conservarse.
+if ($_SERVER['REQUEST_METHOD'] == "POST" && post('accion') === "eliminar") {
+    $refaccion_id = (int)post('refaccion_id');
+    $stmt = mysqli_prepare($con, "SELECT COUNT(*) FROM movimientos_refacciones WHERE refaccion_id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $refaccion_id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt, $total_mov);
+    mysqli_stmt_fetch($stmt);
+    mysqli_stmt_close($stmt);
+    if ($total_mov > 0) {
+        $errores[] = "No se puede eliminar: esta refacción ya tiene movimientos registrados.";
+    } else {
+        $stmt = mysqli_prepare($con, "DELETE FROM refacciones WHERE id = ?");
+        mysqli_stmt_bind_param($stmt, "i", $refaccion_id);
+        if (mysqli_stmt_execute($stmt) && mysqli_stmt_affected_rows($stmt) == 1) {
+            poner_mensaje("Refacción eliminada.");
+            header("Location: refacciones.php");
+            exit;
+        } else {
+            $errores[] = "No se pudo eliminar: " . mysqli_stmt_error($stmt);
+        }
+        mysqli_stmt_close($stmt);
+    }
+}
+
 // --- Movimiento de stock (entrada / salida) --------------------------------
 if ($_SERVER['REQUEST_METHOD'] == "POST" && post('accion') === "movimiento") {
     $refaccion_id = (int)post('refaccion_id');
@@ -126,7 +153,6 @@ $res_movimientos = mysqli_query($con,
             <a href="herramientas.php">Herramientas</a>
             <a href="prestamos.php">Préstamos</a>
             <a href="citas.php">Citas</a>
-            <a href="usuarios.php">Usuarios</a>
             <a href="logout.php">Cerrar sesión</a>
         </div>
 
@@ -136,7 +162,7 @@ $res_movimientos = mysqli_query($con,
         <h2>Inventario</h2>
         <div class="tabla-scroll">
         <table>
-            <tr><th>Refacción</th><th>Categoría</th><th>Stock</th><th>Unidad</th><th>Precio</th><th>Entrada / Salida</th></tr>
+            <tr><th>Refacción</th><th>Categoría</th><th>Stock</th><th>Unidad</th><th>Precio</th><th>Entrada / Salida</th><th>Acciones</th></tr>
             <?php while ($r = mysqli_fetch_assoc($res_refacciones)) { ?>
             <tr>
                 <td><?php echo esc($r['nombre']); ?></td>
@@ -155,6 +181,14 @@ $res_movimientos = mysqli_query($con,
                         <input type="number" name="cantidad" min="1" value="1" required>
                         <input type="text" name="motivo" placeholder="Motivo (ej: servicio Jetta 2020)">
                         <input type="submit" value="Aplicar">
+                    </form>
+                </td>
+                <td>
+                    <a href="editar_refaccion.php?id=<?php echo (int)$r['id']; ?>">Editar</a><br>
+                    <form method="post" action="refacciones.php" onsubmit="return confirm('¿Eliminar esta refacción?');">
+                        <input type="hidden" name="accion" value="eliminar">
+                        <input type="hidden" name="refaccion_id" value="<?php echo (int)$r['id']; ?>">
+                        <input type="submit" class="btn-peligro" value="Eliminar">
                     </form>
                 </td>
             </tr>
