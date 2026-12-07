@@ -1,13 +1,14 @@
 <?php
 // MecaGest - Practica 06: inicio de sesion con roles.
 // Basado en login.php de la Practica 05; agrega el rol a la sesion y
-// redirige a cada panel: empleado -> panel_empleado.php,
-// cliente -> panel_cliente.php.
+// redirige a cada panel: admin -> panel_admin.php,
+// empleado -> panel_empleado.php, cliente -> panel_cliente.php.
+// Desde aqui tambien se crea una cuenta nueva (registro de clientes).
 require "conexion.php";
 require "funciones.php";
 
 if (isset($_SESSION['id'])) {
-    header("Location: " . ($_SESSION['rol'] === 'empleado' ? "panel_empleado.php" : "panel_cliente.php"));
+    header("Location: " . panel_por_rol($_SESSION['rol']));
     exit;
 }
 
@@ -33,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         $_SESSION['id'] = $fila['id'];
         $_SESSION['usuario'] = $fila['usuario'];
         $_SESSION['rol'] = $fila['rol'];
-        header("Location: " . ($fila['rol'] === 'empleado' ? "panel_empleado.php" : "panel_cliente.php"));
+        header("Location: " . panel_por_rol($fila['rol']));
         exit;
     }
 }
@@ -70,12 +71,13 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             </fieldset>
         </form>
 
-        <p><a href="registro.php">Registrarse como cliente</a></p>
+        <p>¿No tienes cuenta? <a href="registro.php"><b>Crear cuenta nueva</b></a> (se crea como cliente).</p>
 
         <fieldset>
             <legend>Cuentas de prueba</legend>
-            <p>Empleado: <b>empleado</b> / Prueba123 (gestiona refacciones, herramientas y préstamos).</p>
-            <p>Cliente: <b>cliente</b> / Prueba123 (panel de solo lectura).</p>
+            <p>Admin: <b>admin</b> / Prueba123 (manager: crea empleados y los borra).</p>
+            <p>Empleado: <b>empleado</b> / Prueba123 (gestiona refacciones, herramientas, préstamos y citas).</p>
+            <p>Cliente: <b>cliente</b> / Prueba123 (bienvenida y sus citas).</p>
         </fieldset>
     </main>
 </body>

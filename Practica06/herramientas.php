@@ -35,6 +35,33 @@ if ($_SERVER['REQUEST_METHOD'] == "POST" && post('accion') === "nueva") {
     }
 }
 
+// --- Eliminar herramienta ---------------------------------------------------
+// Solo se puede borrar si nunca se presto: si tiene prestamos, su
+// historial debe conservarse.
+if ($_SERVER['REQUEST_METHOD'] == "POST" && post('accion') === "eliminar") {
+    $herramienta_id = (int)post('herramienta_id');
+    $stmt = mysqli_prepare($con, "SELECT COUNT(*) FROM prestamos WHERE herramienta_id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $herramienta_id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt, $total_pres);
+    mysqli_stmt_fetch($stmt);
+    mysqli_stmt_close($stmt);
+    if ($total_pres > 0) {
+        $errores[] = "No se puede eliminar: esta herramienta ya tiene préstamos registrados.";
+    } else {
+        $stmt = mysqli_prepare($con, "DELETE FROM herramientas WHERE id = ?");
+        mysqli_stmt_bind_param($stmt, "i", $herramienta_id);
+        if (mysqli_stmt_execute($stmt) && mysqli_stmt_affected_rows($stmt) == 1) {
+            poner_mensaje("Herramienta eliminada.");
+            header("Location: herramientas.php");
+            exit;
+        } else {
+            $errores[] = "No se pudo eliminar: " . mysqli_stmt_error($stmt);
+        }
+        mysqli_stmt_close($stmt);
+    }
+}
+
 // --- Agregar existencias ----------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] == "POST" && post('accion') === "agregar") {
     $herramienta_id = (int)post('herramienta_id');
@@ -86,7 +113,6 @@ $res_herramientas = mysqli_query($con,
             <a href="refacciones.php">Refacciones</a>
             <a href="prestamos.php">Préstamos</a>
             <a href="citas.php">Citas</a>
-            <a href="usuarios.php">Usuarios</a>
             <a href="logout.php">Cerrar sesión</a>
         </div>
 
@@ -99,7 +125,7 @@ $res_herramientas = mysqli_query($con,
         <h2>Inventario</h2>
         <div class="tabla-scroll">
         <table>
-            <tr><th>Herramienta</th><th>Categoría</th><th>Total del taller</th><th>Disponibles</th><th>Prestadas</th><th>Unidad</th><th>Agregar existencias</th></tr>
+            <tr><th>Herramienta</th><th>Categoría</th><th>Total del taller</th><th>Disponibles</th><th>Prestadas</th><th>Unidad</th><th>Agregar existencias</th><th>Acciones</th></tr>
             <?php while ($h = mysqli_fetch_assoc($res_herramientas)) { ?>
             <tr>
                 <td><?php echo esc($h['nombre']); ?></td>
@@ -114,6 +140,14 @@ $res_herramientas = mysqli_query($con,
                         <input type="hidden" name="herramienta_id" value="<?php echo (int)$h['id']; ?>">
                         <input type="number" name="cantidad" min="1" value="1" required>
                         <input type="submit" value="Agregar">
+                    </form>
+                </td>
+                <td>
+                    <a href="editar_herramienta.php?id=<?php echo (int)$h['id']; ?>">Editar</a><br>
+                    <form method="post" action="herramientas.php" onsubmit="return confirm('¿Eliminar esta herramienta?');">
+                        <input type="hidden" name="accion" value="eliminar">
+                        <input type="hidden" name="herramienta_id" value="<?php echo (int)$h['id']; ?>">
+                        <input type="submit" class="btn-peligro" value="Eliminar">
                     </form>
                 </td>
             </tr>
