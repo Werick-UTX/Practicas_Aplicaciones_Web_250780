@@ -8,7 +8,8 @@
 -- cuentas de prueba y el catalogo inicial. Este script sirve para crear
 -- todo a mano o para reinstalar desde cero en phpMyAdmin.
 --
--- Cuentas de prueba (contrasena de ambas: Prueba123):
+-- Cuentas de prueba (contrasena de las tres: Prueba123):
+--   admin    / Prueba123  -> rol admin (manager: crea empleados y los borra)
 --   empleado / Prueba123  -> rol empleado
 --   cliente  / Prueba123  -> rol cliente
 -- =====================================================================
@@ -38,7 +39,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     horario_fin TIME NULL,
     usuario VARCHAR(30) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    rol ENUM('empleado','cliente') NOT NULL DEFAULT 'cliente',
+    rol ENUM('admin','empleado','cliente') NOT NULL DEFAULT 'cliente',
     activo TINYINT(1) NOT NULL DEFAULT 1,
     fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -135,21 +136,24 @@ VALUES
     (1, 'Empleado', 'Demo', '2000-01-01', 'X', 'empleado@mecagest.local', '5500000000',
      'empleado', '$2b$10$2GiMcjNIAc9.aOJWxWf5WucWyDiB8e1AF7xVTLQyL5WmqIGqrwS3m', 'empleado', 1),
     (2, 'Cliente', 'Demo', '2000-01-01', 'X', 'cliente@mecagest.local', '5500000000',
-     'cliente', '$2b$10$BpOORNCawARZ0Gk6PIY2f.w7c0aiEw51iP3DacLH7QHwyXJahI76a', 'cliente', 1);
+     'cliente', '$2b$10$BpOORNCawARZ0Gk6PIY2f.w7c0aiEw51iP3DacLH7QHwyXJahI76a', 'cliente', 1),
+    (3, 'Administrador', 'Demo', '2000-01-01', 'X', 'admin@mecagest.local', '5500000000',
+     'admin', '$2b$10$2GiMcjNIAc9.aOJWxWf5WucWyDiB8e1AF7xVTLQyL5WmqIGqrwS3m', 'admin', 1);
 
 -- ---------------------------------------------------------------------
 -- Catalogo inicial (cantidades tomadas de la Practica 04).
 -- ---------------------------------------------------------------------
-INSERT IGNORE INTO refacciones (id, nombre, categoria, descripcion, stock) VALUES
-    (1, 'Bujías', 'Motor', 'Bujías de encendido para afinación.', 24),
-    (2, 'Pistones', 'Motor', 'Pistones para motor.', 12),
-    (3, 'Válvulas', 'Motor', 'Válvulas de admisión y escape.', 16),
-    (4, 'Kit de Embrague', 'Transmisión', 'Kit completo de embrague.', 6),
-    (5, 'Engranajes de Caja', 'Transmisión', 'Engranajes para caja de cambios.', 8),
-    (6, 'Convertidor de Torque', 'Transmisión', 'Convertidor de torque.', 4),
-    (7, 'Amortiguadores', 'Suspensión', 'Amortiguadores delanteros/traseros.', 10),
-    (8, 'Resortes / Espirales', 'Suspensión', 'Resortes de suspensión.', 12),
-    (9, 'Rótulas de Dirección', 'Suspensión', 'Rótulas de dirección.', 14);
+-- Precios en pesos mexicanos (MXN) por pieza.
+INSERT IGNORE INTO refacciones (id, nombre, categoria, descripcion, stock, precio) VALUES
+    (1, 'Bujías', 'Motor', 'Bujías de encendido para afinación.', 24, 89.00),
+    (2, 'Pistones', 'Motor', 'Pistones para motor.', 12, 459.00),
+    (3, 'Válvulas', 'Motor', 'Válvulas de admisión y escape.', 16, 329.00),
+    (4, 'Kit de Embrague', 'Transmisión', 'Kit completo de embrague.', 6, 1899.00),
+    (5, 'Engranajes de Caja', 'Transmisión', 'Engranajes para caja de cambios.', 8, 949.00),
+    (6, 'Convertidor de Torque', 'Transmisión', 'Convertidor de torque.', 4, 4299.00),
+    (7, 'Amortiguadores', 'Suspensión', 'Amortiguadores delanteros/traseros.', 10, 1299.00),
+    (8, 'Resortes / Espirales', 'Suspensión', 'Resortes de suspensión.', 12, 649.00),
+    (9, 'Rótulas de Dirección', 'Suspensión', 'Rótulas de dirección.', 14, 389.00);
 
 INSERT IGNORE INTO herramientas (id, nombre, categoria, descripcion, stock_total, stock_disponible) VALUES
     (1, 'Llave combinada', 'Herramienta manual', 'Juego de llaves combinadas.', 4, 4),

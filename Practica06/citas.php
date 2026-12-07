@@ -1,10 +1,11 @@
 <?php
 // MecaGest - Practica 06: citas para el carro del cliente.
-// - El cliente pide su cita: vehiculo (marca, modelo, ano), servicio,
-//   descripcion y fecha/hora. Solo ve y cancela sus propias citas.
-// - El empleado ve todas las citas, puede registrar una cita para un
-//   cliente, y gestiona cada cita: la marca Atendida, la Cancela o la
-//   Reprograma (con nueva fecha). Estatus tomados de la Practica 04.
+// - SOLO el cliente pide su cita: vehiculo (marca, modelo, ano),
+//   servicio, descripcion y fecha/hora. Solo ve y cancela sus propias
+//   citas. El empleado NO puede registrar citas.
+// - El empleado ve todas las citas y las gestiona: las marca Atendida,
+//   las Cancela, las Reprograma (con nueva fecha) o las elimina.
+//   Estatus tomados de la Practica 04.
 require "conexion.php";
 require "funciones.php";
 requerir_sesion();
@@ -13,10 +14,13 @@ $es_empleado = ($_SESSION['rol'] === 'empleado');
 $errores = array();
 $estatus_validos = array('Programada', 'Atendida', 'Cancelada', 'Reprogramada');
 
-// --- Registrar una cita -----------------------------------------------------
+// --- Registrar una cita (SOLO clientes) ------------------------------------
 if ($_SERVER['REQUEST_METHOD'] == "POST" && post('accion') === "nueva") {
-    // El empleado elige al cliente; el cliente siempre es el mismo
-    $cliente_id = $es_empleado ? (int)post('cliente_id') : (int)$_SESSION['id'];
+    if ($es_empleado) {
+        $errores[] = "Solo los clientes pueden pedir citas. El empleado solo las gestiona.";
+    }
+    // El cliente siempre pide la cita para si mismo
+    $cliente_id = (int)$_SESSION['id'];
     $marca = post('vehiculo_marca');
     $modelo = post('vehiculo_modelo');
     $anio = (int)post('vehiculo_anio');
@@ -33,21 +37,6 @@ if ($_SERVER['REQUEST_METHOD'] == "POST" && post('accion') === "nueva") {
         $errores[] = "Elige la fecha y hora de la cita.";
     } elseif (strtotime($fecha_cita) === false || strtotime($fecha_cita) <= time()) {
         $errores[] = "La fecha de la cita debe ser futura.";
-    }
-
-    if (count($errores) == 0 && !$es_empleado) {
-        // Un cliente no puede pedir citas para otro cliente
-        $cliente_id = (int)$_SESSION['id'];
-    }
-    if (count($errores) == 0 && $es_empleado) {
-        $stmt = mysqli_prepare($con,
-            "SELECT COUNT(*) FROM usuarios WHERE id = ? AND rol = 'cliente' AND activo = 1");
-        mysqli_stmt_bind_param($stmt, "i", $cliente_id);
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_bind_result($stmt, $es_cliente);
-        mysqli_stmt_fetch($stmt);
-        mysqli_stmt_close($stmt);
-        if (!$es_cliente) $errores[] = "El cliente elegido no existe o no está activo.";
     }
 
     if (count($errores) == 0) {
@@ -98,6 +87,19 @@ if ($_SERVER['REQUEST_METHOD'] == "POST" && post('accion') === "cambiar_estatus"
     }
 }
 
+// --- Empleado: eliminar una cita --------------------------------------------
+if ($_SERVER['REQUEST_METHOD'] == "POST" && post('accion') === "eliminar" && $es_empleado) {
+    $cita_id = (int)post('cita_id');
+    $stmt = mysqli_prepare($con, "DELETE FROM citas WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $cita_id);
+    if (mysqli_stmt_execute($stmt) && mysqli_stmt_affected_rows($stmt) == 1) {
+        poner_mensaje("Cita eliminada.");
+    } else {
+        $errores[] = "No se pudo eliminar la cita: " . mysqli_stmt_error($stmt);
+    }
+    mysqli_stmt_close($stmt);
+}
+
 // --- Cliente: cancelar su propia cita (solo si esta Programada) -------------
 if ($_SERVER['REQUEST_METHOD'] == "POST" && post('accion') === "cancelar" && !$es_empleado) {
     $cita_id = (int)post('cita_id');
@@ -144,12 +146,6 @@ if (count($parametros) > 0) {
 mysqli_stmt_execute($stmt);
 $res_citas = mysqli_stmt_get_result($stmt);
 
-$res_clientes = null;
-if ($es_empleado) {
-    $res_clientes = mysqli_query($con,
-        "SELECT id, nombre, ap_paterno, usuario FROM usuarios
-         WHERE rol = 'cliente' AND activo = 1 ORDER BY nombre, ap_paterno");
-}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -174,7 +170,6 @@ if ($es_empleado) {
             <a href="refacciones.php">Refacciones</a>
             <a href="herramientas.php">Herramientas</a>
             <a href="prestamos.php">Préstamos</a>
-            <a href="usuarios.php">Usuarios</a>
             <?php } ?>
             <a href="logout.php">Cerrar sesión</a>
         </div>
@@ -182,22 +177,12 @@ if ($es_empleado) {
         <?php mostrar_mensaje(); ?>
         <?php foreach ($errores as $err) { echo '<p class="error-msg">' . esc($err) . '</p>'; } ?>
 
-        <h2><?php echo $es_empleado ? "Registrar cita para un cliente" : "Pedir una cita para mi carro"; ?></h2>
+        <?php if (!$es_empleado) { ?>
+        <h2>Pedir una cita para mi carro</h2>
         <form method="post" action="citas.php">
             <input type="hidden" name="accion" value="nueva">
             <fieldset>
                 <legend>Nueva cita</legend>
-                <?php if ($es_empleado) { ?>
-                <label for="cliente_id">Cliente:</label><br>
-                <select name="cliente_id" id="cliente_id" required>
-                    <option value="">-- Elige un cliente --</option>
-                    <?php while ($c = mysqli_fetch_assoc($res_clientes)) { ?>
-                    <option value="<?php echo (int)$c['id']; ?>">
-                        <?php echo esc($c['nombre'] . " " . $c['ap_paterno'] . " (" . $c['usuario'] . ")"); ?>
-                    </option>
-                    <?php } ?>
-                </select><br>
-                <?php } ?>
                 <label for="vehiculo_marca">Marca del vehículo:</label><br>
                 <input type="text" name="vehiculo_marca" id="vehiculo_marca" placeholder="ej: Volkswagen" required><br>
                 <label for="vehiculo_modelo">Modelo:</label><br>
@@ -219,9 +204,10 @@ if ($es_empleado) {
                 <input type="text" name="descripcion" id="descripcion" placeholder="ej: cambio de bujías, suena raro al frenar"><br>
                 <label for="fecha_cita">Fecha y hora de la cita:</label><br>
                 <input type="datetime-local" name="fecha_cita" id="fecha_cita" required><br>
-                <input type="submit" value="Registrar cita">
+                <input type="submit" value="Pedir cita">
             </fieldset>
         </form>
+        <?php } ?>
 
         <h2><?php echo $es_empleado ? "Todas las citas" : "Mis citas"; ?></h2>
         <form method="get" action="citas.php" class="form-linea">
@@ -263,6 +249,11 @@ if ($es_empleado) {
                         </select>
                         <input type="datetime-local" name="nueva_fecha" title="Nueva fecha (solo si reprogramas)">
                         <input type="submit" value="Guardar">
+                    </form>
+                    <form method="post" action="citas.php" onsubmit="return confirm('¿Eliminar esta cita? Esta acción no se puede deshacer.');">
+                        <input type="hidden" name="accion" value="eliminar">
+                        <input type="hidden" name="cita_id" value="<?php echo (int)$c['id']; ?>">
+                        <input type="submit" class="btn-peligro" value="Eliminar">
                     </form>
                     <?php } elseif ($c['estatus'] === 'Programada') { ?>
                     <form method="post" action="citas.php" onsubmit="return confirm('¿Cancelar esta cita?');">

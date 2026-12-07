@@ -13,38 +13,45 @@ INSTALACION (XAMPP)
    tabla usuarios de la Practica 05 y siembra todo al abrir la app.
 4. Abre http://localhost/Practica06/
 
-CUENTAS DE PRUEBA (contrasena de ambas: Prueba123)
-  empleado / Prueba123  -> gestiona todo
-  cliente  / Prueba123  -> panel de solo lectura
+CUENTAS DE PRUEBA (contrasena de las tres: Prueba123)
+  admin    / Prueba123  -> manager: crea empleados y los borra
+  empleado / Prueba123  -> gestiona el taller
+  cliente  / Prueba123  -> bienvenido y sus citas
 
 QUE HACE CADA ROL
-  Empleado: panel con resumen, refacciones (agregar y descontar
-    stock con historial), herramientas (agregar existencias),
-    prestamos (agarra y devuelve herramientas; queda registrado
-    quien la agarro), citas (gestiona todas) y usuarios
-    (editar rol, activar/desactivar, eliminar).
-  Cliente: solo ve el catalogo con disponibilidad. No puede
-    modificar nada, salvo pedir citas para su carro y cancelar
-    las suyas que sigan programadas.
+  Admin: panel de cuentas. Crea empleados (Crear empleado),
+    edita usuarios, activa/desactiva y elimina cuentas.
+  Empleado: 4 tarjetas de accion (Refacciones, Herramientas,
+    Prestamos, Citas) y lo pendiente de hoy. Refacciones con
+    precio, entradas/salidas con historial, editar y borrar;
+    herramientas con editar y borrar; prestamos (agarra y
+    devuelve; queda registrado quien la agarro); citas las
+    gestiona, pero solo el cliente las pide.
+  Cliente: bienvenido y sus citas. Pide citas para su carro y
+    cancela las suyas que sigan programadas. No ve el catalogo.
 
 ARCHIVOS PRINCIPALES
   index.php / login.php / logout.php / registro.php (4 pasos, P04)
   conexion.php (tablas, migracion P05, siembra)
   funciones.php (validaciones, sesion y roles)
-  panel_empleado.php / panel_cliente.php
-  refacciones.php / herramientas.php / prestamos.php
-  citas.php (citas para el carro)
-  usuarios.php / editar.php / estado.php / eliminar.php
+  panel_admin.php / panel_empleado.php / panel_cliente.php
+  crear_empleado.php (solo admin)
+  refacciones.php / editar_refaccion.php
+  herramientas.php / editar_herramienta.php
+  prestamos.php
+  citas.php (solo el cliente pide citas)
+  usuarios.php / editar.php / estado.php / eliminar.php (solo admin)
   base_datos.sql / verificacion.sql
   MANUAL_TECNICO.md (manual completo) / LEEME.txt (este archivo)
 
 PRUEBA RAPIDA
-  1. Entra como empleado.
-  2. Refacciones: entrada +5 Bujias, salida -2 con motivo.
+  1. Entra como cliente: bienvenido y pide una cita para tu carro.
+  2. Entra como empleado: refacciones entrada +5 Bujias, salida
+     -2 con motivo; edita un precio.
   3. Prestamos: agarra 2 llaves dinamometricas (quedan a tu
      nombre) y luego devuelvelas (el disponible baja y se repone).
-  4. Citas: como cliente pide una cita para tu carro; como
-     empleado marcala Atendida o reprogramala.
-  5. Entra como cliente y revisa su panel de solo lectura.
+  4. Citas: como empleado marca una Atendida o reprogramala;
+     intenta pedir una como empleado y debe dar error.
+  5. Entra como admin y crea un empleado, luego borralo.
 
 El detalle completo esta en MANUAL_TECNICO.md.

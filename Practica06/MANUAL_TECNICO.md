@@ -14,15 +14,16 @@ login por roles, inventario de refacciones y préstamo de herramientas.
 
 | Módulo | Quién | Qué hace |
 |---|---|---|
-| Registro de usuarios | Público | Formulario por pasos de la Práctica 04. Crea cuentas con rol **cliente**. |
-| Login con roles | Público | Entra con usuario y contraseña. Redirige según el rol. |
-| Panel de empleado | Empleado | Resumen: clientes, empleados, préstamos activos, herramientas disponibles y refacciones con stock bajo (≤ 5). |
-| Panel de cliente | Cliente | **Solo lectura**: catálogo de refacciones y herramientas con disponibilidad. Sin botones de acción (los préstamos son de empleados). Sí puede pedir citas para su carro. |
-| Refacciones | Empleado | Agrega refacciones nuevas, registra entradas (+) y salidas (−) de stock con motivo. Cada movimiento queda en el historial. |
-| Herramientas | Empleado | Agrega herramientas nuevas y agrega existencias (sube total y disponible). |
+| Registro de usuarios | Público | Formulario por pasos de la Práctica 04. Crea cuentas con rol **cliente**. Se entra desde el login: **Crear cuenta nueva**. |
+| Login con roles | Público | Entra con usuario y contraseña. Redirige según el rol: admin, empleado o cliente. |
+| Panel de admin | Admin | Administración de cuentas: crea empleados, edita usuarios, activa/desactiva y borra cuentas. |
+| Panel de empleado | Empleado | 4 tarjetas de acción (Refacciones, Herramientas, Préstamos, Citas) y lo pendiente de hoy: préstamos por devolver, citas de hoy y stock bajo. |
+| Panel de cliente | Cliente | Bienvenido + citas. Sin catálogo de refacciones ni de herramientas: solo su saludo, sus citas programadas y el botón para pedir una. |
+| Refacciones | Empleado | CRUD: agrega refacciones nuevas (con precio), edita datos y precio, elimina (si no tiene movimientos), y registra entradas (+) y salidas (−) de stock con motivo. Cada movimiento queda en el historial. |
+| Herramientas | Empleado | CRUD: agrega herramientas nuevas, edita datos, elimina (si no tiene préstamos) y agrega existencias (sube total y disponible). |
 | Préstamos | Empleado | El empleado agarra la herramienta para un servicio (baja el disponible) y marca que la devolvió (repone el disponible). Queda registrado quién la agarró. |
-| Citas | Cliente y empleado | El cliente pide citas para su carro (vehículo, servicio y fecha). El empleado las gestiona: Atendida, Cancelada o Reprogramada. |
-| Usuarios | Empleado | Listado, edición (incluye cambio de rol), activar/desactivar y eliminar. |
+| Citas | Cliente y empleado | **Solo el cliente** pide citas para su carro (vehículo, servicio y fecha). El empleado las gestiona: Atendida, Cancelada, Reprogramada o Eliminar. |
+| Usuarios | Admin | Listado, creación de empleados, edición (incluye cambio de rol), activar/desactivar y eliminar. |
 
 ### Reglas de negocio (las importantes)
 
@@ -37,16 +38,23 @@ login por roles, inventario de refacciones y préstamo de herramientas.
    o no se hace ninguno. Igual con las entradas/salidas de refacciones.
 4. **El disponible de herramientas solo se mueve con préstamos y
    devoluciones.** El total solo cambia al agregar existencias.
-5. **El cliente no modifica nada.** Su panel no tiene formularios de
-   acción y el servidor rechaza cualquier petición suya a las páginas
-   de empleado (`requerir_rol('empleado')`).
-6. **No puedes desactivar ni eliminar tu propia cuenta**, ni quitarte
-   tu propio rol de empleado.
-7. **Las citas son para fecha futura.** No se puede pedir una cita en el
-   pasado, y reprogramar exige una fecha futura. El cliente solo ve y
-   cancela sus propias citas; el empleado ve y gestiona todas.
-7. **Eliminar un usuario con préstamos o movimientos es rechazado por
-   MySQL** (llaves foráneas). En ese caso, desactiva la cuenta.
+5. **El cliente solo pide citas.** Su panel es un bienvenido y sus
+   citas; no ve el catálogo y el servidor rechaza cualquier petición
+   suya a las páginas de empleado o de admin (`requerir_rol(...)`).
+   Tampoco puede pedir una cita para otro cliente.
+6. **Solo el admin crea empleados y los borra.** El registro público
+   crea clientes; el empleado no gestiona usuarios.
+7. **No puedes desactivar ni eliminar tu propia cuenta**, ni quitarte
+   tu propio rol.
+8. **Las citas son para fecha futura.** No se puede pedir una cita en el
+   pasado, y reprogramar exige una fecha futura. Solo el cliente pide
+   citas; el empleado ve y gestiona todas (y puede eliminarlas).
+9. **Eliminar un usuario con préstamos o movimientos es rechazado por
+   MySQL** (llaves foráneas). En ese caso, desactiva la cuenta. Lo
+   mismo con refacciones con movimientos y herramientas con préstamos.
+10. **El stock de una refacción no se edita a mano.** Cambia solo con
+    entradas y salidas, para que cada cambio quede en el historial.
+    El precio sí se edita libremente.
 
 ---
 
@@ -81,8 +89,13 @@ y siembra las cuentas de prueba y el catálogo si están vacíos.
 
 La Práctica 06 usa la misma base `dblogin` y la misma tabla `usuarios`.
 Tus usuarios de la Práctica 05 se conservan: la migración les pone
-rol `cliente` y los campos nuevos quedan vacíos. Un empleado puede
+rol `cliente` y los campos nuevos quedan vacíos. El admin puede
 cambiarles el rol desde **Usuarios → Editar**.
+
+Si ya tenías la Práctica 06 v1 (sin admin): al abrir cualquier página,
+la migración agrega el rol `admin` a la tabla, crea la cuenta
+`admin` / `Prueba123` y pone precio a las refacciones que todavía
+no tenían (sin tocar los precios que ya hayas cambiado).
 
 > El respaldo `DB/Respaldo 191126.sql` usa otra base (`db_mecagest`)
 > y otra tabla `usuarios` (con contraseñas MD5). **No** es la base de
@@ -94,8 +107,9 @@ cambiarles el rol desde **Usuarios → Editar**.
 
 | Usuario | Contraseña | Rol | Panel |
 |---|---|---|---|
-| `empleado` | `Prueba123` | Empleado | Gestión completa |
-| `cliente` | `Prueba123` | Cliente | Solo lectura |
+| `admin` | `Prueba123` | Admin (manager) | Cuentas: crea empleados y los borra |
+| `empleado` | `Prueba123` | Empleado | Gestión del taller (inventario, préstamos, citas) |
+| `cliente` | `Prueba123` | Cliente | Bienvenido y sus citas |
 
 Las contraseñas se guardan con `password_hash()` (bcrypt). Cambia o
 desactiva estas cuentas después de la entrega.
@@ -108,12 +122,15 @@ desactiva estas cuentas después de la entrega.
 
 1. Abre `http://localhost/Practica06/` → te manda a `login.php`.
 2. Escribe usuario y contraseña → **Entrar**.
-3. Empleado → `panel_empleado.php`. Cliente → `panel_cliente.php`.
+3. Admin → `panel_admin.php`. Empleado → `panel_empleado.php`.
+   Cliente → `panel_cliente.php`.
 4. Para salir: **Cerrar sesión** (destruye la sesión).
+5. ¿No tienes cuenta? En el login pulsa **Crear cuenta nueva**:
+   se crea como cliente.
 
 ### 5.2 Registrar un cliente nuevo
 
-1. En el login, pulsa **Registrarse como cliente**.
+1. En el login, pulsa **Crear cuenta nueva**.
 2. Completa los 4 pasos (Personales → Contacto → Ubicación → Acceso).
    El formulario valida en vivo con JavaScript: letras, correo, teléfono
    de 10 dígitos, código postal de 5 dígitos, mayor de 18 años y
@@ -122,26 +139,40 @@ desactiva estas cuentas después de la entrega.
    guarda la cuenta con rol `cliente`.
 4. Inicia sesión con esa cuenta: verás el panel de cliente.
 
-### 5.3 Empleado: agregar y descontar refacciones
+### 5.3 Empleado: agregar, editar y descontar refacciones
 
 1. Entra como empleado → **Refacciones**.
 2. **Agregar refacción nueva:** llena nombre, categoría, stock inicial
-   y pulsa **Agregar refacción**.
-3. **Entrada (+):** en la fila de la refacción elige `+ Entrada`,
+   y precio (MXN) → **Agregar refacción**.
+3. **Editar:** en la fila, pulsa **Editar** para cambiar nombre,
+   categoría, descripción, unidad o precio. El stock no se edita
+   aquí: cambia solo con entradas y salidas.
+4. **Eliminar:** en la fila, pulsa **Eliminar** y confirma. Solo se
+   puede borrar una refacción que nunca tuvo movimientos.
+5. **Entrada (+):** en la fila de la refacción elige `+ Entrada`,
    cantidad y motivo (ej: “Compra a proveedor”) → **Aplicar**.
    El stock sube.
-4. **Salida (−):** elige `− Salida (uso)`, cantidad y motivo
+6. **Salida (−):** elige `− Salida (uso)`, cantidad y motivo
    (ej: “Servicio Jetta 2020”) → **Aplicar**. El stock baja.
    Si la cantidad pasa el stock, verás el error y nada cambia.
-5. Abajo está el historial de movimientos con fecha, tipo y empleado.
+7. Abajo está el historial de movimientos con fecha, tipo y empleado.
 
-### 5.4 Empleado: agregar herramientas
+Precios del catálogo inicial (MXN): Bujías $89, Pistones $459,
+Válvulas $329, Kit de Embrague $1,899, Engranajes de Caja $949,
+Convertidor de Torque $4,299, Amortiguadores $1,299,
+Resortes / Espirales $649, Rótulas de Dirección $389.
+
+### 5.4 Empleado: agregar, editar y borrar herramientas
 
 1. Entra como empleado → **Herramientas**.
 2. **Agregar herramienta nueva:** nombre, categoría y cantidad inicial.
-3. **Agregar existencias:** en la fila, escribe la cantidad → **Agregar**.
+3. **Editar:** en la fila, pulsa **Editar** para cambiar nombre,
+   categoría, descripción o unidad. El stock no se edita aquí.
+4. **Eliminar:** en la fila, pulsa **Eliminar** y confirma. Solo se
+   puede borrar una herramienta que nunca se prestó.
+5. **Agregar existencias:** en la fila, escribe la cantidad → **Agregar**.
    Suben el total y el disponible.
-4. La columna **Prestadas** es `total − disponible` y se calcula sola.
+6. La columna **Prestadas** es `total − disponible` y se calcula sola.
 
 ### 5.5 Empleado: prestar y devolver herramientas
 
@@ -158,35 +189,40 @@ desactiva estas cuentas después de la entrega.
 ### 5.6 Citas para el carro
 
 1. **Cliente:** entra → **Mis citas** → llena marca, modelo y año del
-   carro, servicio, descripción y fecha/hora → **Registrar cita**.
+   carro, servicio, descripción y fecha/hora → **Pedir cita**.
    La cita queda `Programada`. Solo ves tus citas y solo puedes
    cancelar las que sigan programadas.
 2. **Empleado:** entra → **Citas** → ves todas las citas con su cliente
-   y su carro. También puedes registrar una cita para un cliente.
+   y su carro. El empleado **no** puede pedir citas: solo las gestiona.
 3. **Gestionar (empleado):** en cada cita elige el estatus
    (`Atendida`, `Cancelada` o `Reprogramada`) y pulsa **Guardar**.
    Para reprogramar, escribe también la nueva fecha y hora.
+   También puedes **Eliminar** una cita (con confirmación).
 4. Puedes filtrar la lista por estatus (Programada, Atendida,
    Cancelada, Reprogramada).
 
-### 5.7 Empleado: administrar usuarios
+### 5.7 Admin: administrar usuarios
 
-1. Entra como empleado → **Usuarios**.
-2. **Editar:** cambia datos, domicilio o rol (cliente ↔ empleado).
-   Dejar la contraseña vacía no la cambia.
-3. **Desactivar/Activar:** cambia el estado sin borrar. Una cuenta
+1. Entra como admin → **Usuarios** (o **Crear empleado**).
+2. **Crear empleado:** llena el formulario (el mismo de la Práctica 04)
+   y pulsa **Crear empleado**. La cuenta nace con rol `empleado`.
+   Los clientes no se crean aquí: se registran solos desde el login.
+3. **Editar:** cambia datos, domicilio o rol (cliente ↔ empleado ↔
+   admin). Dejar la contraseña vacía no la cambia.
+4. **Desactivar/Activar:** cambia el estado sin borrar. Una cuenta
    desactivada no puede entrar (el login lo dice).
-4. **Eliminar:** borrado físico con confirmación. No se puede eliminar
-   la propia cuenta ni un usuario con préstamos o movimientos.
+5. **Eliminar:** borrado físico con confirmación. No se puede eliminar
+   la propia cuenta ni un usuario con préstamos, movimientos o citas.
 
-### 5.8 Cliente: consultar (solo lectura)
+### 5.8 Cliente: bienvenido y citas
 
 1. Entra como cliente.
-2. Verás el **catálogo de refacciones** con existencias y el
-   **catálogo de herramientas** con disponibles y total del taller.
-3. No hay botones para prestar, devolver ni modificar stock. Para
-   cualquier movimiento, acude con un empleado. Lo que sí puedes
-   hacer es pedir citas para tu carro en **Mis citas**.
+2. Verás un **bienvenido** con tu nombre, cuántas citas tienes
+   programadas y cuál es tu próxima cita.
+3. Pulsa **Pedir una cita para mi carro** para agendar, y cancela
+   desde **Mis citas** las que sigan programadas.
+4. No verás el catálogo de refacciones ni de herramientas: este panel
+   es solo tu bienvenida y tus citas.
 
 ---
 
@@ -200,16 +236,20 @@ Practica06/
 ├── registro.php              Registro por pasos (diseno P04 + logica P05)
 ├── conexion.php              Conexion MySQLi, tablas, migracion y siembra
 ├── funciones.php             Validaciones, sesion/roles y formulario
-├── panel_empleado.php        Resumen del taller (empleado)
-├── panel_cliente.php         Catalogo (cliente, solo lectura)
-├── refacciones.php           Inventario + entradas/salidas
-├── herramientas.php          Inventario + agregar existencias
+├── panel_admin.php           Panel del admin (manager)
+├── panel_empleado.php        Tarjetas de accion + pendientes (empleado)
+├── panel_cliente.php         Bienvenido + citas (cliente)
+├── crear_empleado.php        Alta de empleados (solo admin)
+├── refacciones.php           Inventario + entradas/salidas + borrar
+├── editar_refaccion.php      Editar refaccion (datos y precio)
+├── herramientas.php          Inventario + agregar existencias + borrar
+├── editar_herramienta.php    Editar herramienta (datos)
 ├── prestamos.php             Prestar y devolver herramientas (empleados)
-├── citas.php                 Citas para el carro (cliente pide, empleado gestiona)
-├── usuarios.php              Listado de usuarios
-├── editar.php                Editar usuario y rol
-├── estado.php                Activar / desactivar cuenta
-├── eliminar.php              Eliminacion fisica (con confirmacion)
+├── citas.php                 Citas para el carro (solo el cliente pide; empleado gestiona)
+├── usuarios.php              Listado de usuarios (solo admin)
+├── editar.php                Editar usuario y rol (solo admin)
+├── estado.php                Activar / desactivar cuenta (solo admin)
+├── eliminar.php              Eliminacion fisica (con confirmacion, solo admin)
 ├── base_datos.sql            Esquema completo + siembra (opcional)
 ├── verificacion.sql          Consultas para comprobar el sistema
 ├── MANUAL_TECNICO.md         Este manual
@@ -249,7 +289,7 @@ La de la Práctica 05 + `rol` y domicilio de la Práctica 04.
 | horario_inicio, horario_fin | TIME NULL | Contacto (P04) |
 | usuario | VARCHAR(30) UNIQUE | 4–30, sin espacios |
 | password | VARCHAR(255) | `password_hash()` (bcrypt) |
-| rol | ENUM('empleado','cliente') | Default `cliente` |
+| rol | ENUM('admin','empleado','cliente') | Default `cliente` |
 | activo | TINYINT(1) | 1 = activo |
 | fecha_registro | TIMESTAMP | |
 
@@ -262,7 +302,7 @@ La de la Práctica 05 + `rol` y domicilio de la Práctica 04.
 | descripcion | TEXT | |
 | stock | INT | Nunca negativo (lo cuida el servidor) |
 | unidad | VARCHAR(20) | Default `Piezas` |
-| precio | DECIMAL(10,2) NULL | Opcional |
+| precio | DECIMAL(10,2) NULL | En MXN. Catálogo inicial: $89–$4,299 según la pieza |
 
 ### `herramientas`
 | Campo | Tipo | Notas |
@@ -327,11 +367,12 @@ usuarios 1───∞ citas ∞───1 (carro del cliente)
   (MySQLi), no se concatena entrada del usuario en el SQL.
 - Toda salida a HTML pasa por `esc()` (`htmlspecialchars`).
 - Sesiones con `session_regenerate_id(true)` al entrar.
-- Cada página de empleado exige `requerir_rol('empleado')` en el
-  servidor: no basta con ocultar botones en el HTML.
+- Cada página exige su rol en el servidor (`requerir_rol('admin')`,
+  `requerir_rol('empleado')` o `requerir_rol('cliente')`): no basta
+  con ocultar botones en el HTML.
 - Las cuentas desactivadas no entran (el login lo rechaza).
-- El registro público siempre crea rol `cliente`; el rol de empleado
-  solo lo asigna otro empleado.
+- El registro público siempre crea rol `cliente`; las cuentas de
+  empleado solo las crea el admin, y las citas solo las pide el cliente.
 - **Limitaciones conocidas (práctica académica):** sin protección
   CSRF en los formularios, sin límite de intentos de login y sin
   HTTPS. No usar con datos reales sin endurecerlo.
@@ -340,16 +381,18 @@ usuarios 1───∞ citas ∞───1 (carro del cliente)
 
 ## 9. Pruebas sugeridas
 
-Con las cuentas de prueba (`empleado` / `cliente`, contraseña
-`Prueba123` en ambas):
+Con las cuentas de prueba (`admin` / `empleado` / `cliente`,
+contraseña `Prueba123` en las tres):
 
-1. Entra como `cliente`: ves el catálogo y tus citas de ejemplo
-   (Jetta 2020, Programadas). No hay botones de acción en el
-   inventario: los préstamos son de empleados.
-2. Cierra sesión y entra como `empleado`: ves el panel con los
-   contadores (9 refacciones, 6 herramientas, 0 préstamos).
+1. Entra como `cliente`: ves el bienvenido con tu nombre, tus citas
+   de ejemplo (Jetta 2020, Programadas) y el botón para pedir una.
+   No hay catálogo en este panel.
+2. Cierra sesión y entra como `empleado`: ves 4 tarjetas de acción
+   (Refacciones, Herramientas, Préstamos, Citas) y lo pendiente de hoy.
 3. En **Refacciones**: haz una entrada de +5 Bujías (stock 24 → 29)
    y una salida de −2 con motivo (29 → 27). Revisa el historial.
+   Edita el precio de una pieza y borra una refacción sin movimientos
+   (una con movimientos debe rechazar el borrado).
 4. Intenta una salida mayor al stock: debe dar error y no cambiar nada.
 5. En **Préstamos**: agarra 2 Llaves dinamométricas
    (disponibles 2 → 0, el préstamo queda a tu nombre). Intenta
@@ -358,11 +401,13 @@ Con las cuentas de prueba (`empleado` / `cliente`, contraseña
    en el historial de devoluciones.
 7. En **Citas**: como cliente, pide una cita para tu carro con fecha
    futura; como empleado, márcala Atendida, o reprograma con nueva
-   fecha. El cliente solo ve sus citas.
-7. En **Usuarios**: registra un cliente desde el formulario por pasos,
-   edítalo para ponerlo como empleado, desactívalo e intenta entrar
-   con él (debe decir que está desactivada). Vuelve a activarlo.
-8. En phpMyAdmin ejecuta `verificacion.sql` y comprueba los conteos
+   fecha. El cliente solo ve sus citas. Como empleado, intenta pedir
+   una cita: debe dar error (solo los clientes piden citas).
+8. En **Usuarios** (como admin): crea un empleado desde **Crear
+   empleado**, edítalo, desactívalo e intenta entrar con él (debe
+   decir que está desactivada). Vuelve a activarlo y elimínalo.
+   Como empleado, intenta entrar a `usuarios.php`: debe sacarte.
+9. En phpMyAdmin ejecuta `verificacion.sql` y comprueba los conteos
    y los estados con tus propios ojos.
 
 ---

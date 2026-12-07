@@ -59,7 +59,7 @@ $sql_usuarios = "CREATE TABLE IF NOT EXISTS usuarios (
     horario_fin TIME NULL,
     usuario VARCHAR(30) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    rol ENUM('empleado','cliente') NOT NULL DEFAULT 'cliente',
+    rol ENUM('admin','empleado','cliente') NOT NULL DEFAULT 'cliente',
     activo TINYINT(1) NOT NULL DEFAULT 1,
     fecha_registro TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
@@ -76,7 +76,9 @@ agregar_columna_si_falta($con, "usuarios", "ciudad", "VARCHAR(60) NOT NULL DEFAU
 agregar_columna_si_falta($con, "usuarios", "codigo_postal", "VARCHAR(5) NOT NULL DEFAULT ''");
 agregar_columna_si_falta($con, "usuarios", "horario_inicio", "TIME NULL");
 agregar_columna_si_falta($con, "usuarios", "horario_fin", "TIME NULL");
-agregar_columna_si_falta($con, "usuarios", "rol", "ENUM('empleado','cliente') NOT NULL DEFAULT 'cliente'");
+agregar_columna_si_falta($con, "usuarios", "rol", "ENUM('admin','empleado','cliente') NOT NULL DEFAULT 'cliente'");
+// Migracion: bases que ya tenian el rol sin 'admin' (Practica 06 v1)
+mysqli_query($con, "ALTER TABLE usuarios MODIFY COLUMN rol ENUM('admin','empleado','cliente') NOT NULL DEFAULT 'cliente'");
 
 // ---------------------------------------------------------------------------
 // Tabla refacciones: inventario de piezas (se descuenta al usarlas).
@@ -178,6 +180,7 @@ if (!mysqli_query($con, $sql_movimientos)) {
 
 // ---------------------------------------------------------------------------
 // Cuentas de prueba (se crean solo si no existen). Contrasena: Prueba123
+// - admin    / Prueba123  -> rol admin (manager: crea empleados y los borra)
 // - empleado / Prueba123  -> rol empleado
 // - cliente  / Prueba123  -> rol cliente
 // Cambia o desactiva estas cuentas despues de la entrega.
@@ -199,6 +202,7 @@ function crear_cuenta_prueba_si_falta($con, $usuario, $rol, $nombre, $correo) {
         mysqli_stmt_close($stmt);
     }
 }
+crear_cuenta_prueba_si_falta($con, "admin", "admin", "Administrador", "admin@mecagest.local");
 crear_cuenta_prueba_si_falta($con, "empleado", "empleado", "Empleado", "empleado@mecagest.local");
 crear_cuenta_prueba_si_falta($con, "cliente", "cliente", "Cliente", "cliente@mecagest.local");
 
@@ -209,25 +213,42 @@ crear_cuenta_prueba_si_falta($con, "cliente", "cliente", "Cliente", "cliente@mec
 $res = mysqli_query($con, "SELECT COUNT(*) AS total FROM refacciones");
 $fila = mysqli_fetch_assoc($res);
 if ($fila && $fila['total'] == 0) {
+    // Precios en pesos mexicanos (MXN) por pieza.
     $seed_refacciones = array(
-        array("Bujías", "Motor", "Bujías de encendido para afinación.", 24),
-        array("Pistones", "Motor", "Pistones para motor.", 12),
-        array("Válvulas", "Motor", "Válvulas de admisión y escape.", 16),
-        array("Kit de Embrague", "Transmisión", "Kit completo de embrague.", 6),
-        array("Engranajes de Caja", "Transmisión", "Engranajes para caja de cambios.", 8),
-        array("Convertidor de Torque", "Transmisión", "Convertidor de torque.", 4),
-        array("Amortiguadores", "Suspensión", "Amortiguadores delanteros/traseros.", 10),
-        array("Resortes / Espirales", "Suspensión", "Resortes de suspensión.", 12),
-        array("Rótulas de Dirección", "Suspensión", "Rótulas de dirección.", 14),
+        array("Bujías", "Motor", "Bujías de encendido para afinación.", 24, 89.00),
+        array("Pistones", "Motor", "Pistones para motor.", 12, 459.00),
+        array("Válvulas", "Motor", "Válvulas de admisión y escape.", 16, 329.00),
+        array("Kit de Embrague", "Transmisión", "Kit completo de embrague.", 6, 1899.00),
+        array("Engranajes de Caja", "Transmisión", "Engranajes para caja de cambios.", 8, 949.00),
+        array("Convertidor de Torque", "Transmisión", "Convertidor de torque.", 4, 4299.00),
+        array("Amortiguadores", "Suspensión", "Amortiguadores delanteros/traseros.", 10, 1299.00),
+        array("Resortes / Espirales", "Suspensión", "Resortes de suspensión.", 12, 649.00),
+        array("Rótulas de Dirección", "Suspensión", "Rótulas de dirección.", 14, 389.00),
     );
     $stmt = mysqli_prepare($con,
-        "INSERT INTO refacciones (nombre, categoria, descripcion, stock) VALUES (?, ?, ?, ?)");
+        "INSERT INTO refacciones (nombre, categoria, descripcion, stock, precio) VALUES (?, ?, ?, ?, ?)");
     foreach ($seed_refacciones as $r) {
-        mysqli_stmt_bind_param($stmt, "sssi", $r[0], $r[1], $r[2], $r[3]);
+        mysqli_stmt_bind_param($stmt, "sssid", $r[0], $r[1], $r[2], $r[3], $r[4]);
         mysqli_stmt_execute($stmt);
     }
     mysqli_stmt_close($stmt);
 }
+
+// Bases que ya tenian el catalogo sin precio (Practica 06 v1): ponerles
+// el precio cuando todavia sea NULL, sin tocar los precios que ya
+// haya cambiado un empleado.
+$precios_catalogo = array(
+    "Bujías" => 89.00, "Pistones" => 459.00, "Válvulas" => 329.00,
+    "Kit de Embrague" => 1899.00, "Engranajes de Caja" => 949.00,
+    "Convertidor de Torque" => 4299.00, "Amortiguadores" => 1299.00,
+    "Resortes / Espirales" => 649.00, "Rótulas de Dirección" => 389.00,
+);
+$stmt = mysqli_prepare($con, "UPDATE refacciones SET precio = ? WHERE nombre = ? AND precio IS NULL");
+foreach ($precios_catalogo as $nombre_ref => $precio_ref) {
+    mysqli_stmt_bind_param($stmt, "ds", $precio_ref, $nombre_ref);
+    mysqli_stmt_execute($stmt);
+}
+mysqli_stmt_close($stmt);
 
 $res = mysqli_query($con, "SELECT COUNT(*) AS total FROM herramientas");
 $fila = mysqli_fetch_assoc($res);
