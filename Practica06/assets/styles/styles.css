@@ -560,3 +560,30 @@ td input[type="submit"] { margin: 0; padding: 6px 12px; font-size: 0.85rem; }
     font-weight: 600;
     color: var(--color-text-muted);
 }
+
+/* 11. Tarjetas de accion (panel de empleado y panel de admin) */
+.acciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+.accion {
+    background-color: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-top: 6px solid var(--color-accent);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    box-shadow: var(--shadow-soft);
+}
+.accion h3 {
+    margin-top: 0;
+    color: var(--color-primary);
+}
+.accion p {
+    margin: 6px 0;
+    color: var(--color-text-muted);
+}
+.accion a {
+    font-size: 1.05rem;
+}
