@@ -1,11 +1,11 @@
 <?php
-// MecaGest - Practica 06: editar usuario (solo empleado).
+// MecaGest - Practica 06: editar usuario (solo admin).
 // Basado en editar.php de la Practica 05; agrega domicilio y rol.
-// Un empleado no puede cambiar su propio rol (para no quedarse sin
-// acceso de empleado por accidente).
+// El admin no puede cambiar su propio rol (para no quedarse sin
+// acceso de admin por accidente).
 require "conexion.php";
 require "funciones.php";
-requerir_rol('empleado');
+requerir_rol('admin');
 
 $id = isset($_REQUEST['id']) ? (int)$_REQUEST['id'] : 0;
 $errores = array();
@@ -27,6 +27,7 @@ if (!$datos) {
     header("Location: usuarios.php");
     exit;
 }
+$datos_actual = $datos; // rol original, por si es la propia cuenta
 $datos['password'] = "";
 $datos['password2'] = "";
 $es_propia_cuenta = ($id == $_SESSION['id']);
@@ -34,7 +35,7 @@ $es_propia_cuenta = ($id == $_SESSION['id']);
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $datos = datos_desde_post();
     if ($es_propia_cuenta) {
-        $datos['rol'] = "empleado"; // no se puede quitar el propio rol
+        $datos['rol'] = $datos_actual['rol'] ?? $_SESSION['rol']; // no se puede quitar el propio rol
     }
     $errores = validar_usuario($datos, false);
 
@@ -102,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     <main>
         <?php foreach ($errores as $err) { echo '<p class="error-msg">' . esc($err) . '</p>'; } ?>
         <?php if ($es_propia_cuenta) { ?>
-        <p>Estás editando tu propia cuenta: tu rol de empleado no se puede cambiar desde aquí.</p>
+        <p>Estás editando tu propia cuenta: tu rol no se puede cambiar desde aquí.</p>
         <?php } ?>
 
         <form method="post" action="editar.php">

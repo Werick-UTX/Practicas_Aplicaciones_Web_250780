@@ -16,13 +16,22 @@ function requerir_sesion() {
     }
 }
 
-// Obliga a tener sesion y un rol concreto ('empleado' o 'cliente')
+// Panel principal segun el rol
+function panel_por_rol($rol) {
+    if ($rol === 'admin') return "panel_admin.php";
+    if ($rol === 'empleado') return "panel_empleado.php";
+    if ($rol === 'cliente') return "panel_cliente.php";
+    return "login.php";
+}
+
+// Obliga a tener sesion y uno de los roles dados ('admin', 'empleado'
+// o 'cliente'). $rol puede ser un string o un arreglo de roles.
 function requerir_rol($rol) {
     requerir_sesion();
-    if (!isset($_SESSION['rol']) || $_SESSION['rol'] !== $rol) {
+    $permitidos = is_array($rol) ? $rol : array($rol);
+    if (!isset($_SESSION['rol']) || !in_array($_SESSION['rol'], $permitidos)) {
         poner_mensaje("No tienes permiso para ver esa pagina.");
-        header("Location: " . (isset($_SESSION['rol']) && $_SESSION['rol'] === 'cliente'
-            ? "panel_cliente.php" : "login.php"));
+        header("Location: " . panel_por_rol(isset($_SESSION['rol']) ? $_SESSION['rol'] : ""));
         exit;
     }
 }
@@ -97,8 +106,8 @@ function validar_usuario($d, $password_obligatoria) {
     if (!preg_match('/^[A-Za-z0-9_]{4,30}$/', $d['usuario'])) {
         $e[] = "El usuario debe tener de 4 a 30 caracteres (letras, numeros o guion bajo, sin espacios).";
     }
-    if (!in_array($d['rol'], array("empleado", "cliente"))) {
-        $e[] = "El rol debe ser empleado o cliente.";
+    if (!in_array($d['rol'], array("admin", "empleado", "cliente"))) {
+        $e[] = "El rol debe ser admin, empleado o cliente.";
     }
 
     // Misma regla que el formulario de la Practica 04: 8+, mayuscula y numero
@@ -197,6 +206,7 @@ function campos_usuario($d, $es_edicion, $permitir_rol = true) {
         <select name="rol" id="rol">
             <option value="cliente" <?php if ($d['rol'] == "cliente") echo "selected"; ?>>Cliente</option>
             <option value="empleado" <?php if ($d['rol'] == "empleado") echo "selected"; ?>>Empleado</option>
+            <option value="admin" <?php if ($d['rol'] == "admin") echo "selected"; ?>>Admin (manager)</option>
         </select>
         <?php } else { ?>
         <input type="hidden" name="rol" value="<?php echo esc($d['rol']); ?>">
@@ -226,7 +236,7 @@ function datos_desde_post() {
         'usuario'        => post('usuario'),
         'password'       => isset($_POST['password']) ? $_POST['password'] : "",
         'password2'      => isset($_POST['password2']) ? $_POST['password2'] : "",
-        'rol'            => post('rol') === "empleado" ? "empleado" : "cliente",
+        'rol'            => in_array(post('rol'), array("admin", "empleado", "cliente")) ? post('rol') : "cliente",
     );
 }
 

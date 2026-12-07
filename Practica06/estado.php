@@ -1,9 +1,9 @@
 <?php
-// MecaGest - Practica 06: activa o desactiva una cuenta (solo empleado).
+// MecaGest - Practica 06: activa o desactiva una cuenta (solo admin).
 // Igual que estado.php de la Practica 05, con control de rol.
 require "conexion.php";
 require "funciones.php";
-requerir_rol('empleado');
+requerir_rol('admin');
 
 if ($_SERVER['REQUEST_METHOD'] != "POST") {
     header("Location: usuarios.php");

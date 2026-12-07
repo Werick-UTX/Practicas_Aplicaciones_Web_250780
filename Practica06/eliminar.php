@@ -1,11 +1,11 @@
 <?php
-// MecaGest - Practica 06: eliminacion FISICA de un usuario (solo empleado).
+// MecaGest - Practica 06: eliminacion FISICA de un usuario (solo admin).
 // Igual que eliminar.php de la Practica 05, con control de rol.
 // OJO: si el usuario tiene prestamos o movimientos, MySQL rechaza el
 // borrado por las llaves foraneas; primero desactiva la cuenta.
 require "conexion.php";
 require "funciones.php";
-requerir_rol('empleado');
+requerir_rol('admin');
 
 $id = isset($_REQUEST['id']) ? (int)$_REQUEST['id'] : 0;
 
