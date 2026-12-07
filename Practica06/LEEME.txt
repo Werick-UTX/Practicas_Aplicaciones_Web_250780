@@ -1,0 +1,50 @@
+MecaGest - PRACTICA 06 (Practica 04 + Practica 05)
+====================================================
+Login con roles, inventario de refacciones y prestamo de
+herramientas. HTML/CSS/JS vanilla + PHP procedural + MySQLi.
+Sin frameworks ni librerias externas.
+
+INSTALACION (XAMPP)
+1. Copia la carpeta Practica06 dentro de C:\xampp\htdocs\
+2. Enciende Apache y MySQL en XAMPP.
+3. Crea la base de datos "dblogin" en phpMyAdmin, o importa
+   base_datos.sql (crea todo: tablas, cuentas y catalogo).
+   Si no haces el paso 3, conexion.php crea las tablas, migra la
+   tabla usuarios de la Practica 05 y siembra todo al abrir la app.
+4. Abre http://localhost/Practica06/
+
+CUENTAS DE PRUEBA (contrasena de ambas: Prueba123)
+  empleado / Prueba123  -> gestiona todo
+  cliente  / Prueba123  -> panel de solo lectura
+
+QUE HACE CADA ROL
+  Empleado: panel con resumen, refacciones (agregar y descontar
+    stock con historial), herramientas (agregar existencias),
+    prestamos (agarra y devuelve herramientas; queda registrado
+    quien la agarro), citas (gestiona todas) y usuarios
+    (editar rol, activar/desactivar, eliminar).
+  Cliente: solo ve el catalogo con disponibilidad. No puede
+    modificar nada, salvo pedir citas para su carro y cancelar
+    las suyas que sigan programadas.
+
+ARCHIVOS PRINCIPALES
+  index.php / login.php / logout.php / registro.php (4 pasos, P04)
+  conexion.php (tablas, migracion P05, siembra)
+  funciones.php (validaciones, sesion y roles)
+  panel_empleado.php / panel_cliente.php
+  refacciones.php / herramientas.php / prestamos.php
+  citas.php (citas para el carro)
+  usuarios.php / editar.php / estado.php / eliminar.php
+  base_datos.sql / verificacion.sql
+  MANUAL_TECNICO.md (manual completo) / LEEME.txt (este archivo)
+
+PRUEBA RAPIDA
+  1. Entra como empleado.
+  2. Refacciones: entrada +5 Bujias, salida -2 con motivo.
+  3. Prestamos: agarra 2 llaves dinamometricas (quedan a tu
+     nombre) y luego devuelvelas (el disponible baja y se repone).
+  4. Citas: como cliente pide una cita para tu carro; como
+     empleado marcala Atendida o reprogramala.
+  5. Entra como cliente y revisa su panel de solo lectura.
+
+El detalle completo esta en MANUAL_TECNICO.md.
