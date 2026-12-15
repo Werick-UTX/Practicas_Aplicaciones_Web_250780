@@ -156,14 +156,22 @@ INSERT IGNORE INTO refacciones (id, nombre, categoria, descripcion, stock, preci
     (9, 'Rótulas de Dirección', 'Suspensión', 'Rótulas de dirección.', 14, 389.00);
 
 INSERT IGNORE INTO herramientas (id, nombre, categoria, descripcion, stock_total, stock_disponible) VALUES
-    (1, 'Llave combinada', 'Herramienta manual', 'Juego de llaves combinadas.', 4, 4),
+    (1, 'Llave combinada', 'Herramienta manual', 'Juego de llaves combinadas.', 4, 3),
     (2, 'Llave dinamométrica (Torquímetro)', 'Herramienta especializada', 'Torquímetro para apriete calibrado.', 2, 2),
     (3, 'Extractor de poleas', 'Herramienta especializada', 'Extractor de poleas.', 1, 1),
     (4, 'Llave Torx', 'Herramienta manual', 'Juego de llaves Torx.', 3, 3),
     (5, 'Compresor de válvulas', 'Herramienta especializada', 'Compresor para válvulas.', 2, 2),
     (6, 'Extractor de rodamientos', 'Herramienta especializada', 'Extractor de rodamientos.', 2, 2);
 
--- Citas de ejemplo para el cliente de prueba (id 2)
+-- Citas de ejemplo para el cliente de prueba (id 2). Fechas relativas
+-- a hoy: una es de HOY (sale en "citas de hoy" del panel de empleado)
+-- y la otra en 2 dias (la "proxima cita" del panel de cliente).
 INSERT IGNORE INTO citas (id, cliente_id, vehiculo_marca, vehiculo_modelo, vehiculo_anio, servicio, descripcion, fecha_cita, estatus) VALUES
-    (1, 2, 'Volkswagen', 'Jetta', 2020, 'Cambio de bujías', 'La unidad está lista para entrega.', '2026-12-10 10:00:00', 'Programada'),
-    (2, 2, 'Volkswagen', 'Jetta', 2020, 'Revisión general', 'Revisión del cuerpo de aceleración.', '2026-12-12 09:00:00', 'Programada');
+    (1, 2, 'Volkswagen', 'Jetta', 2020, 'Cambio de bujías', 'La unidad está lista para entrega.', TIMESTAMP(CURDATE(), '17:00:00'), 'Programada'),
+    (2, 2, 'Volkswagen', 'Jetta', 2020, 'Revisión general', 'Revisión del cuerpo de aceleración.', TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '09:00:00'), 'Programada');
+
+-- Prestamo activo de ejemplo: el empleado de prueba (id 1) agarro
+-- 1 Llave combinada (id 1); por eso su disponible arranca en 3 de 4.
+-- Asi "prestamos por devolver" del panel de empleado ya trae un dato.
+INSERT IGNORE INTO prestamos (id, herramienta_id, empleado_id, cantidad, fecha_devolucion_prevista, estado, notas) VALUES
+    (1, 1, 1, 1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), 'activo', 'Servicio de afinación (ejemplo)');
