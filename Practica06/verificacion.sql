@@ -16,9 +16,10 @@ SELECT id, nombre, stock, precio FROM refacciones ORDER BY id;
 -- 4) Disponibilidad de herramientas (disponible <= total siempre)
 SELECT id, nombre, stock_total, stock_disponible FROM herramientas ORDER BY id;
 
--- 5) Prestamos activos (despues de prestar, debe aparecer 1 fila activa
---    con el empleado que agarro la herramienta, y el stock_disponible
---    de esa herramienta debe haber bajado)
+-- 5) Prestamos activos (debe aparecer el prestamo de ejemplo: 1 Llave
+--    combinada agarrada por el empleado de prueba, con el disponible
+--    de esa herramienta en 3 de 4; despues de prestar en la demo,
+--    aparece una fila activa mas)
 SELECT p.id, h.nombre AS herramienta, u.usuario AS empleado_que_la_agarro,
        p.cantidad, p.estado, p.fecha_prestamo, p.fecha_devolucion_prevista
 FROM prestamos p
