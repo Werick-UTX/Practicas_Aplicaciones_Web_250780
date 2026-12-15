@@ -270,7 +270,11 @@ if ($fila && $fila['total'] == 0) {
     mysqli_stmt_close($stmt);
 }
 
-// Citas de ejemplo para el cliente de prueba (solo si no hay ninguna)
+// Citas de ejemplo para el cliente de prueba (solo si no hay ninguna).
+// Fechas relativas a hoy: una cita es de HOY (para que salga en
+// "citas de hoy" del panel de empleado) y la otra en 2 dias (la
+// "proxima cita" del panel de cliente). Con fechas fijas quedarian
+// en el pasado y la demo ya no coincidiria con el manual.
 $res = mysqli_query($con, "SELECT COUNT(*) AS total FROM citas");
 $fila = mysqli_fetch_assoc($res);
 if ($fila && $fila['total'] == 0) {
@@ -280,11 +284,57 @@ if ($fila && $fila['total'] == 0) {
     mysqli_stmt_fetch($stmt);
     mysqli_stmt_close($stmt);
     if (!empty($cliente_demo)) {
+        $cita_hoy = date('Y-m-d') . ' 17:00:00';
+        $cita_proxima = date('Y-m-d', strtotime('+2 days')) . ' 09:00:00';
         $stmt = mysqli_prepare($con,
             "INSERT INTO citas (cliente_id, vehiculo_marca, vehiculo_modelo, vehiculo_anio, servicio, descripcion, fecha_cita, estatus)
-             VALUES (?, 'Volkswagen', 'Jetta', 2020, 'Cambio de bujías', 'La unidad está lista para entrega.', '2026-12-10 10:00:00', 'Programada'),
-                    (?, 'Volkswagen', 'Jetta', 2020, 'Revisión general', 'Revisión del cuerpo de aceleración.', '2026-12-12 09:00:00', 'Programada')");
-        mysqli_stmt_bind_param($stmt, "ii", $cliente_demo, $cliente_demo);
+             VALUES (?, 'Volkswagen', 'Jetta', 2020, 'Cambio de bujías', 'La unidad está lista para entrega.', ?, 'Programada'),
+                    (?, 'Volkswagen', 'Jetta', 2020, 'Revisión general', 'Revisión del cuerpo de aceleración.', ?, 'Programada')");
+        mysqli_stmt_bind_param($stmt, "isis", $cliente_demo, $cita_hoy, $cliente_demo, $cita_proxima);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+    }
+}
+
+// Bases ya instaladas con las citas de ejemplo en fechas pasadas
+// (antes se sembraban con fecha fija): recorrer SOLO esas dos citas
+// del cliente de prueba para que vuelvan a ser de hoy y proxima.
+// No toca citas futuras ni de otros clientes.
+mysqli_query($con,
+    "UPDATE citas SET fecha_cita = TIMESTAMP(CURDATE(), '17:00:00')
+     WHERE cliente_id = (SELECT id FROM usuarios WHERE usuario = 'cliente')
+       AND vehiculo_modelo = 'Jetta' AND servicio = 'Cambio de bujías'
+       AND estatus = 'Programada' AND DATE(fecha_cita) < CURDATE()");
+mysqli_query($con,
+    "UPDATE citas SET fecha_cita = TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 2 DAY), '09:00:00')
+     WHERE cliente_id = (SELECT id FROM usuarios WHERE usuario = 'cliente')
+       AND vehiculo_modelo = 'Jetta' AND servicio = 'Revisión general'
+       AND estatus = 'Programada' AND DATE(fecha_cita) < CURDATE()");
+
+// Prestamo activo de ejemplo (solo si no hay ninguno): el empleado de
+// prueba agarro 1 Llave combinada, para que "prestamos por devolver"
+// del panel de empleado ya traiga un dato. El disponible baja de 4 a 3.
+$res = mysqli_query($con, "SELECT COUNT(*) AS total FROM prestamos");
+$fila = mysqli_fetch_assoc($res);
+if ($fila && $fila['total'] == 0) {
+    $stmt = mysqli_prepare($con,
+        "SELECT (SELECT id FROM usuarios WHERE usuario = 'empleado' LIMIT 1) AS empleado_id,
+                (SELECT id FROM herramientas WHERE nombre = 'Llave combinada' LIMIT 1) AS herramienta_id");
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt, $empleado_demo, $herramienta_demo);
+    mysqli_stmt_fetch($stmt);
+    mysqli_stmt_close($stmt);
+    if (!empty($empleado_demo) && !empty($herramienta_demo)) {
+        $stmt = mysqli_prepare($con,
+            "INSERT INTO prestamos (herramienta_id, empleado_id, cantidad, fecha_devolucion_prevista, estado, notas)
+             VALUES (?, ?, 1, DATE_ADD(CURDATE(), INTERVAL 1 DAY), 'activo', 'Servicio de afinación (ejemplo)')");
+        mysqli_stmt_bind_param($stmt, "ii", $herramienta_demo, $empleado_demo);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+        $stmt = mysqli_prepare($con,
+            "UPDATE herramientas SET stock_disponible = stock_disponible - 1
+             WHERE id = ? AND stock_disponible > 0");
+        mysqli_stmt_bind_param($stmt, "i", $herramienta_demo);
         mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
     }
